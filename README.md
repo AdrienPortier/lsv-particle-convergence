@@ -4,7 +4,9 @@
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/lsv-particle-convergence.pdf) [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5975--0419-A6CE39.svg)](https://orcid.org/0009-0008-5975-0419)
 
-The [paper](paper/lsv-particle-convergence.pdf) studies simultaneous particle, time-step and bandwidth limits for calibrated local-stochastic volatility models. Particles deposit their mass at price nodes and interpolate the squared leverage with the same weights. This gives a nodal variance flux that can be tracked in the limit. A compensated-compactness argument rules out oscillations of the conditional-variance estimate. The model permits a prescribed non-Markovian variance and correlations through both endpoints.
+The [paper](paper/lsv-particle-convergence.pdf) proves particle approximation for calibrated local-stochastic volatility models whose prescribed stochastic variance may be unbounded or arbitrarily close to zero. The particle count, time step and bandwidth are taken to their limits with fixed variance bounds. Removing both bounds in a second limit gives approximation of the calibrated laws for the original variance. The model permits non-Markovian variance and correlations through both endpoints.
+
+Particles deposit mass at price nodes and interpolate the squared leverage with the same weights. The resulting nodal variance flux and a compensated-compactness argument identify the conditional-variance estimate in the particle limit.
 
 ## Scope of the results
 
@@ -13,9 +15,9 @@ The [paper](paper/lsv-particle-convergence.pdf) studies simultaneous particle, t
 | Standard matched-weight nodal scheme | The capped model is recovered along subsequences when the ratio of variance bounds is strictly below $9+6\sqrt{3}$, the number of particles per bandwidth grows, and the time step is small compared with the squared bandwidth. |
 | Density-corrected nodal scheme | For every finite variance ratio, an admissible exponent gives calibrated subsequential limits when the density-ratio cap diverges at the rate in Theorem 1.1. The experiments at a fixed cap of 10 are exploratory. |
 | Unique calibrated path law | The leverage converges locally in measure, and empirical prices converge for bounded, almost surely continuous path payoffs. |
-| Unbounded variance | The variance bounds are removed in a second limit, after the capped particle limit. |
+| Unbounded variance | The empirical laws approach the set of calibrated laws when the variance bounds are removed after the capped particle limit. The target variance must be càdlàg, positive almost everywhere in time and probability, and integrable in time and expectation. |
 
-The initial spot is deterministic, and the market local volatility is Hölder continuous, bounded and uniformly positive. The usual direct kernel estimator is a comparison method outside the convergence theorem.
+In both limits the initial spot is deterministic, and the market local volatility is Hölder continuous, bounded and uniformly positive. The usual direct kernel estimator is a comparison method outside the convergence theorem.
 
 ## Numerical results
 
@@ -28,7 +30,7 @@ The refined references use eight seeds per grid. Each OU model uses 2.56 million
 | Capped Bergomi, correlation −1 | −0.417 | −0.426 | 0.01% |
 | Rough Bergomi | −0.372 | −0.353 | 0.74% |
 
-The final column measures the relative change in the reference leverage denominator when the time step is halved. The slopes are descriptive of the joint test grids. See [Figure 3 and Table 2](paper/lsv-particle-convergence.pdf#page=27) and the [numerical diagnostics](data/reference-metrics.json).
+The final column measures the relative change in the reference leverage denominator when the time step is halved. The slopes are descriptive of the joint test grids. See [Figure 3](paper/lsv-particle-convergence.pdf#page=27), [Table 2](paper/lsv-particle-convergence.pdf#page=28) and the [numerical diagnostics](data/reference-metrics.json).
 
 ## Reproducing the results
 

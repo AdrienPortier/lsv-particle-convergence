@@ -73,7 +73,11 @@
 \maketitle
 
 \begin{abstract}
-We study an interacting particle scheme for calibrated local-stochastic volatility models. The same compactly supported weights are used to estimate the conditional variance on a price grid and to interpolate the squared leverage. The initial price is deterministic, the market local volatility is H\"older continuous and uniformly positive and bounded, and the prescribed stochastic variance is c\`adl\`ag and bounded above and away from zero. The variance may be non-Markovian, including rough and jump processes, and the correlation may take any value in $[-1,1]$. For the standard nodal estimator, convergence holds when the ratio of the variance bounds is strictly less than $9+6\sqrt3$, with $N\eps\to\infty$ and $h/\eps^2\to0$. For any finite variance ratio, an admissible exponent $\lambda$ in a market-density correction gives convergence when $N\eps\to\infty$, $R_N\to\infty$ and $R_N^{1-\lambda}h/\eps^2\to0$. Joint subsequential limits of the estimated leverage and the empirical path law are calibrated. Uniqueness in law gives convergence in probability of the leverage locally in measure and of empirical prices for bounded, almost surely continuous path payoffs. A second limit, taken after the particle limit, removes the variance bounds for nonnegative scenarios that are positive almost everywhere and integrable in time and expectation. No convergence rate is derived. With temporally refined Monte Carlo references, fitted log--log slopes of the standard nodal error range from $-0.43$ to $-0.35$ over the four tested models. These slopes describe the tested joint mesh schedule.
+We prove that a matched-weight particle scheme approximates calibrated local-stochastic volatility models whose prescribed stochastic variance $A$ need not have a deterministic upper or positive lower bound. The variance may be non-Markovian, including rough and jump processes. The initial price is deterministic, the market local volatility $\sigma$ is H\"older continuous, bounded and uniformly positive, and the correlation may take any value in $[-1,1]$.
+
+We first take the joint particle, time-step and bandwidth limit with fixed bounds on $A$. For the standard nodal estimator, we prove convergence when the ratio of variance bounds is strictly less than $9+6\sqrt3$, with $N\eps\to\infty$ and $h/\eps^2\to0$. A market-density correction covers any finite ratio with an admissible exponent $\lambda<1$, $N\eps\to\infty$, $R_N\to\infty$ and $R_N^{1-\lambda}h/\eps^2\to0$. At fixed bounds, joint subsequential limits of the conditional-variance estimate and the empirical path law are calibrated. Uniqueness in law gives convergence in probability of the leverage locally in measure and of empirical prices for bounded, almost surely continuous path payoffs.
+
+We then remove both variance bounds. For nonnegative c\`adl\`ag $A$ that is positive almost everywhere in time and probability and satisfies $\EE\!\left[\int_0^T A_t\,dt\right]<\infty$, the empirical path and scenario laws approach the set of calibrated laws for $A$ in this order of limits. No convergence rate is derived. With temporally refined Monte Carlo references, fitted log--log slopes of the standard nodal error range from $-0.43$ to $-0.35$ across the four tested models under the joint mesh schedule.
 \end{abstract}
 
 \noindent\textbf{Keywords.} Local-stochastic volatility, calibration, particle method, leverage function, McKean--Vlasov equation, conditional expectation, propagation of chaos, compensated compactness, rough volatility.
@@ -84,11 +88,13 @@ We study an interacting particle scheme for calibrated local-stochastic volatili
 
 \subsection{The model and the particle method}
 
-Let $X$ be the logarithm of a forward price, let $A_t>0$ be the squared stochastic volatility, and let $\sigma(t,x)$ be the local volatility of the market, which Dupire's formula~\cite{Dupire1994} gives from the vanilla options. The calibrated local-stochastic volatility model is
+Let $X$ be the logarithm of a forward price, let $A$ be the prescribed stochastic variance, and let $\sigma(t,x)$ be the local volatility of the market, which Dupire's formula~\cite{Dupire1994} gives from the vanilla options. The calibrated local-stochastic volatility model is
 \begin{equation}\label{eq:model}
 dX_t=\sigma(t,X_t)\sqrt{\frac{A_t}{V(t,X_t)}}\,dW_t-\frac12\,\sigma^2(t,X_t)\,\frac{A_t}{V(t,X_t)}\,dt,\qquad V(t,x)=\EE\!\left[A_t\mid X_t=x\right],
 \end{equation}
 where the Brownian motion $W$ has the correlation $\rho$ with the noise of the volatility. The normalization makes the conditional drift and variance agree with those of the market local-volatility model. Thus any solution has the market marginals, as shown in Section~\ref{sec:setting}; this is the Markovian projection principle of~\cite{Gyongy1986,BrunickShreve2013}. The function $\sigma/\sqrt V$ is called the leverage function. The difficulty is that $V$ depends on the joint law of $(X_t,A_t)$, which depends on $V$.
+
+The target variance $A$ may be unbounded and may approach zero. Theorem~\ref{thm:uncapped} gives a particle approximation in two limits. We first run the scheme with fixed lower and upper bounds imposed on $A$ and take the joint particle, time-step and bandwidth limit. We then let the lower bound tend to zero and the upper bound tend to infinity. The boundedness and uniform positivity of the market local volatility $\sigma$ are assumed throughout.
 
 Guyon and Henry-Labord\`ere~\cite{GuyonHL2011,GuyonHL2012} solve this problem by simulation. One simulates $N$ paths $(X^i,A^i)$ together and, at each time step, replaces $V(t,x)$ by a weighted mean of the values $A^i$ of the paths whose price is close to $x$. This \emph{particle method} is a standard tool in banks. The equation~\eqref{eq:model} is singular, because a conditional expectation is not a continuous function of the joint law. For this reason, the usual theory of interacting particles does not apply. Section~\ref{ssec:literature} describes what was known about the convergence of the method.
 
@@ -123,7 +129,7 @@ The direct kernel estimator centers its weights at the evaluation price. Guyon a
 
 \subsection{Main results}\label{ssec:results}
 
-The assumptions are as follows. The precise definitions are in Section~\ref{sec:setting}.
+Theorem~\ref{thm:main} treats the particle limit at fixed variance bounds under (H1) and (H2). Theorem~\ref{thm:uncapped} keeps (H1) and relaxes (H2) as specified below. The scenario and the calibrated model are defined in Section~\ref{sec:setting}.
 \begin{enumerate}
 \item[\textup{(H1)}] The initial log price $x_0$ is known. The local volatility $\sigma$ is H\"older continuous on $[0,T]\times\R$, bounded, and bounded away from $0$.
 \item[\textup{(H2)}] The squared volatility $A$ is a c\`adl\`ag process, adapted to the filtration of a volatility scenario which contains its driving noise $B$, and $\am\le A_t\le\ap$ with constants $0<\am\le\ap$. The correlation $\rho\in[-1,1]$ between $W$ and $B$ is arbitrary.
@@ -187,7 +193,7 @@ Case (a) allows a volatility that varies between $10\,\%$ and $44\,\%$. Case (b)
 \label{fig:lambda}
 \end{figure}
 
-\paragraph{Volatilities without caps.} The caps are needed in Theorem~\ref{thm:main}, but they may be removed afterwards. Let $A$ be a nonnegative c\`adl\`ag adapted scenario process, and for $M\ge1$ let
+\paragraph{Removing the variance bounds.} Let $A$ be a nonnegative c\`adl\`ag adapted scenario process. To apply Theorem~\ref{thm:main} at fixed $M\ge1$, use the variance
 \begin{equation}\label{eq:cap}
 A^M_t\defeq\min\bigl(\max(A_t,\tfrac1M),M\bigr).
 \end{equation}
@@ -233,12 +239,12 @@ Friz et al.~\cite{FrizJWZ2025} & bounded above and below, $|\rho|<1$ & known & s
 \midrule
 \multicolumn{4}{@{}l}{\us}\\[2pt]
 Theorem~\ref{thm:main} & any c\`adl\`ag adapted process with caps, $\rho\in[-1,1]$ & known & joint particle, time and bandwidth limits in~\eqref{eq:regime}; exponent condition~\eqref{eq:C}; no rate\\[3pt]
-Theorem~\ref{thm:uncapped} & positive a.e., time-integrable variance & known & capped particle limit first, then variance bounds removed\\
+Theorem~\ref{thm:uncapped} & c\`adl\`ag, positive a.e., integrable in time and expectation, $\rho\in[-1,1]$ & known & capped particle limit first, then variance bounds removed\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Friz and Reisinger~\cite[Theorem~2.2]{FrizReisinger2026} prove subsequential convergence of the joint process and the leverage denominator for a continuous-time Markov chain scheme with one bounded volatility multiplier and $|\rho|<1$. Beiglb\"ock, Hasenbichler, Pammer and Tissot-Daguette~\cite[Theorem~A.1]{BeiglbockHPT2026} obtain strong convergence of their transport construction to a smooth target with an autonomous factor and a regular start. The algorithms of~\cite{Portier2026,Portier2026b} evolve conditional price distributions for prescribed variance scenarios. The first treats $|\rho|\le0.98$ and the second extends the correlation range to $[-1,1]$. Other approaches to weak existence include~\cite{AbergelTachet2010,JourdainZhou2020,LackerSZ2020,Djete2026,Dufetelle2026,Liu2026}. Liu uses compensated compactness and control near zero to identify conditional means for specific factor families. For numerical implementations, see the Heston bin estimator of~\cite{VanDerStoep2014}, conditional Monte Carlo in~\cite{Muguruza2019}, and joint time-state regression in~\cite{BayerIterations2026}. The result here controls the conditional mean of the interacting Euler particles themselves in a joint limit, using the matched deposition and interpolation weights and, when needed, the market-density correction.
+Friz and Reisinger~\cite[Theorem~2.2]{FrizReisinger2026} prove subsequential convergence of the joint process and the leverage denominator for a continuous-time Markov chain scheme with one bounded volatility multiplier and $|\rho|<1$. Beiglb\"ock, Hasenbichler, Pammer and Tissot-Daguette~\cite[Theorem~A.1]{BeiglbockHPT2026} obtain strong convergence of their transport construction to a smooth target with an autonomous factor and a regular start. The algorithms of~\cite{Portier2026,Portier2026b} evolve conditional price distributions for prescribed variance scenarios. The first treats $|\rho|\le0.98$ and the second extends the correlation range to $[-1,1]$. Other approaches to weak existence include~\cite{AbergelTachet2010,JourdainZhou2020,LackerSZ2020,Djete2026,Dufetelle2026,Liu2026}. Liu uses compensated compactness and control near zero to identify conditional means for specific factor families. For numerical implementations, see the Heston bin estimator of~\cite{VanDerStoep2014}, conditional Monte Carlo in~\cite{Muguruza2019}, and joint time-state regression in~\cite{BayerIterations2026}. Theorem~\ref{thm:main} controls the conditional mean of the interacting Euler particles in a joint limit at fixed variance bounds, using matched deposition and interpolation weights and, when needed, the market-density correction. Theorem~\ref{thm:uncapped} then shows that these particle laws approach the set of calibrated laws for the unbounded target variance in the stated order of limits.
 
 \subsection{Idea of the proof}\label{ssec:idea}
 

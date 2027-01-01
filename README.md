@@ -8,13 +8,22 @@ The [paper](paper/lsv-particle-convergence.pdf) proves particle approximation fo
 
 Particles deposit mass at price nodes and interpolate the squared leverage with the same weights. The resulting nodal variance flux and a compensated-compactness argument identify the conditional-variance estimate in the particle limit.
 
+## Two companion papers
+
+| Paper | Question | Result |
+| :--- | :--- | :--- |
+| **This paper:** Convergence of the Particle Method | Does a solution exist, and does the particle method find it? | Solutions exist, and the method converges to the set of all solutions. |
+| [Uniqueness in Law](https://github.com/AdrienPortier/lsv-uniqueness-in-law) | Is there only one solution? | Yes, for a volatility updated at fixed dates, and in continuous time after a first period with deterministic volatility, under the conditions of the paper. |
+
+In the cases of the uniqueness paper, the calibrated model therefore exists, is unique, depends continuously on the market local volatility, and is the limit of the particle method. Both papers assume a known initial price and a market local volatility that is Hölder continuous, bounded and bounded away from zero, and both allow a volatility that is not Markovian.
+
 ## Scope of the results
 
 | Regime | Conclusion |
 | :--- | :--- |
 | Standard matched-weight nodal scheme | The capped model is recovered along subsequences when the ratio of variance bounds is strictly below $9+6\sqrt{3}$, the number of particles per bandwidth grows, and the time step is small compared with the squared bandwidth. |
 | Density-corrected nodal scheme | For every finite variance ratio, an admissible exponent gives calibrated subsequential limits when the density-ratio cap diverges at the rate in Theorem 1.1. The experiments at a fixed cap of 10 are exploratory. |
-| Unique calibrated path law | The leverage converges locally in measure, and empirical prices converge for bounded, almost surely continuous path payoffs. |
+| Unique calibrated path law (proved in the companion paper in two cases) | The leverage converges locally in measure, and empirical prices converge for bounded, almost surely continuous path payoffs. |
 | Unbounded variance | The empirical laws approach the set of calibrated laws when the variance bounds are removed after the capped particle limit. The target variance must be càdlàg, positive almost everywhere in time and probability, and integrable in time and expectation. |
 
 In both limits the initial spot is deterministic, and the market local volatility is Hölder continuous, bounded and uniformly positive. The usual direct kernel estimator is a comparison method outside the convergence theorem.

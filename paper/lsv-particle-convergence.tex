@@ -75,9 +75,9 @@
 \begin{abstract}
 We prove that a matched-weight particle scheme approximates calibrated local-stochastic volatility models whose prescribed stochastic variance $A$ need not have a deterministic upper or positive lower bound. The variance may be non-Markovian, including rough and jump processes. The initial price is deterministic and the market local volatility $\sigma$ is H\"older continuous, bounded and uniformly positive. The results allow any correlation $\rho\in[-1,1]$ between the price Brownian motion and the designated Brownian motion of the variance scenario, including $\rho=\pm1$.
 
-We first take the joint particle, time-step and bandwidth limit with fixed bounds on $A$. For the standard nodal estimator, we prove convergence when the ratio of variance bounds is strictly less than $9+6\sqrt3$, with $N\eps\to\infty$ and $h/\eps^2\to0$. A market-density correction covers any finite ratio with an admissible exponent $\lambda<1$, $N\eps\to\infty$, $R_N\to\infty$ and $R_N^{1-\lambda}h/\eps^2\to0$. At fixed bounds, joint subsequential limits of the conditional-variance estimate and the empirical path law are calibrated. Uniqueness in law gives convergence in probability of the leverage locally in measure and of empirical prices for bounded, almost surely continuous path payoffs.
+We first take the joint particle, time-step and bandwidth limit with fixed bounds on $A$. For the standard nodal estimator, we prove convergence when the ratio of variance bounds is strictly less than $9+6\sqrt3$, with $N\eps\to+\infty$ and $h/\eps^2\to0$. A market-density correction covers any finite ratio with an admissible exponent $\lambda<1$, $N\eps\to+\infty$, $R_N\to+\infty$ and $R_N^{1-\lambda}h/\eps^2\to0$. At fixed bounds, joint subsequential limits of the conditional-variance estimate and the empirical path law are calibrated. Uniqueness in law gives convergence in probability of the leverage locally in measure and of empirical prices for bounded, almost surely continuous path payoffs. A companion paper proves uniqueness when $A$ is updated at fixed dates, with an extra condition if $|\rho|=1$, and in continuous time for $|\rho|<1$ after a first period with deterministic variance. The scheme then converges to the unique model.
 
-We then remove both variance bounds. For nonnegative c\`adl\`ag $A$ that is positive almost everywhere in time and probability and satisfies $\EE\!\left[\int_0^T A_t\,dt\right]<\infty$, the empirical path and scenario laws approach the set of calibrated laws for $A$ in this order of limits. No convergence rate is derived. We illustrate the method numerically, including for rough Bergomi.
+We then remove both variance bounds. For nonnegative c\`adl\`ag $A$ that is positive almost everywhere in time and probability and satisfies $\EE\!\left[\int_0^T A_t\,dt\right]<+\infty$, the empirical path and scenario laws approach the set of calibrated laws for $A$ in this order of limits. No convergence rate is derived. We illustrate the method numerically, including for rough Bergomi.
 \end{abstract}
 
 \noindent\textbf{Keywords.} Local-stochastic volatility, calibration, particle method, leverage function, McKean--Vlasov equation, conditional expectation, propagation of chaos, compensated compactness, rough volatility.
@@ -90,13 +90,15 @@ We then remove both variance bounds. For nonnegative c\`adl\`ag $A$ that is posi
 
 Let $X$ be the logarithm of a forward price, let $A$ be the prescribed stochastic variance, and let $\sigma(t,x)$ be the local volatility of the market, which Dupire's formula~\cite{Dupire1994} gives from the vanilla options. The calibrated local-stochastic volatility model is
 \begin{equation}\label{eq:model}
-dX_t=\sigma(t,X_t)\sqrt{\frac{A_t}{V(t,X_t)}}\,dW_t-\frac12\,\sigma^2(t,X_t)\,\frac{A_t}{V(t,X_t)}\,dt,\qquad V(t,x)=\EE\!\left[A_t\mid X_t=x\right],
+dX_t=\sigma(t,X_t)\sqrt{\frac{A_t}{V(t,X_t)}}\,dW_t-\frac12\,\sigma^2(t,X_t)\,\frac{A_t}{V(t,X_t)}\,dt,\qquad V(t,x)=\EE\!\left[A_t\mid X_t=x\right].
 \end{equation}
 Here $W$ drives the price, and $B$ is the designated Brownian motion of the variance scenario. Their correlation is specified by $\langle W,B\rangle_t=\rho t$. The normalization makes the conditional drift and variance agree with those of the market local-volatility model. Thus any solution has the market marginals, as shown in Section~\ref{sec:setting}; this is the Markovian projection principle of~\cite{Gyongy1986,BrunickShreve2013}. The function $\sigma/\sqrt V$ is called the leverage function. The difficulty is that $V$ depends on the joint law of $(X_t,A_t)$, which depends on $V$.
 
 The target variance $A$ may be unbounded and may approach zero. Theorem~\ref{thm:uncapped} gives a particle approximation in two limits. We first run the scheme with fixed lower and upper bounds imposed on $A$ and take the joint particle, time-step and bandwidth limit. We then let the lower bound tend to zero and the upper bound tend to infinity. Both limits allow the full range $\rho\in[-1,1]$, including $W=\pm B$ at $\rho=\pm1$. The market local volatility $\sigma$ is bounded and uniformly positive throughout.
 
 Guyon and Henry-Labord\`ere~\cite{GuyonHL2011,GuyonHL2012} solve this problem by simulation. One simulates $N$ paths $(X^i,A^i)$ together and, at each time step, replaces $V(t,x)$ by a weighted mean of the values $A^i$ of the paths whose price is close to $x$. This \emph{particle method} is a standard tool in banks. The equation~\eqref{eq:model} is singular, because a conditional expectation is not a continuous function of the joint law. For this reason, the usual theory of interacting particles does not apply. Section~\ref{ssec:literature} describes what was known about the convergence of the method.
+
+\paragraph{Two companion papers.} The model raises two questions. Does the particle method converge to a solution of~\eqref{eq:model}, and does a solution therefore exist? Is there only one solution? The present paper answers the first question, and the paper~\cite{PortierUniqueness} answers the second one. The setting is the same: a known initial price, a local volatility $\sigma$ that is H\"older continuous, bounded and bounded away from zero, and a volatility that need not be Markovian and lies between two positive bounds with an arbitrary ratio. If the volatility is updated at fixed dates, the two papers together show that the calibrated model exists, is unique, and is the limit of the particle method, for every $\rho\in[-1,1]$, with an additional condition on the volatility if $|\rho|=1$. Theorem~1.7 of~\cite{PortierUniqueness} gives the precise statement, and also covers continuous time for $|\rho|<1$ after a first period in which the volatility is deterministic. Without bounds on the volatility, Theorem~\ref{thm:uncapped} proves existence and convergence to the set of solutions, and uniqueness is open.
 
 \paragraph{The algorithm.} Let $t_n=nh$, $0\le n\le T/h$, be the time grid and let $k\eps$, $k\in\Z$, be the nodes of a grid of log prices. The Borel weight function $\varphi:\R\to[0,1]$ has compact support, is continuous almost everywhere, and satisfies $\sum_{k\in\Z}\varphi(y-k)=1$ for every $y$. Integration of this partition of unity over one period gives $\int_{\R}\varphi=1$. Set $\varphi_k(x)=\varphi(x/\eps-k)$. The two usual choices are the \emph{hat functions} $\varphi(y)=(1-|y|)^+$, for which each path is shared between the two nearest nodes, and the \emph{bins} $\varphi=\ind_{[0,1[}$. Let $p(t,\cdot)$ be the density of the log price given by the market. At the time $t_n$, compute for every node
 \begin{equation}\label{eq:abP}
@@ -204,7 +206,7 @@ Assume \textup{(H1)} and the scenario setup of Section~\ref{sec:setting}, with a
 \[
 \lim_{M\to+\infty}\ \limsup\ \EE\bigl[\mathsf d(m^{N,M},\mathcal C)\wedge1\bigr]=0 .
 \]
-Here, $m^{N,M}$ is the empirical measure of the paths and of their scenarios, $\mathcal C$ is the set of the laws of the calibrated models for $A$, and the inner upper limit is taken in the regime~\eqref{eq:regime} at fixed $M$, using an exponent $\lambda_M$ admissible for $r=M^2$. The choice in Proposition~\ref{prop:C}(b) is of order $M^{-2}$ as $M\to\infty$.
+Here, $m^{N,M}$ is the empirical measure of the paths and of their scenarios, $\mathcal C$ is the set of the laws of the calibrated models for $A$, and the inner upper limit is taken in the regime~\eqref{eq:regime} at fixed $M$, using an exponent $\lambda_M$ admissible for $r=M^2$. The choice in Proposition~\ref{prop:C}(b) is of order $M^{-2}$ as $M\to+\infty$.
 \end{theorem}
 \end{mainresult}
 
@@ -215,7 +217,9 @@ Under \textup{(H1)}, Theorem~\textup{\ref{thm:uncapped}} applies for $\rho\in[-1
 For the Heston variance, $\EE[A_t]=\theta+(\EE[A_0]-\theta)e^{-\kappa t}$. If the volatility of variance is positive, the noncentral chi-squared transition law has strictly positive degrees of freedom, so it has no atom at zero at any deterministic $t>0$~\cite{CoxIR1985}. For zero volatility of variance, the mean-reversion equation makes $A_t$ strictly positive for $t>0$. For SABR, if $d\alpha_t=\zeta\alpha_t\,dB_t$ and $\alpha_0>0$ is deterministic, then $A_t=\alpha_t^2$ has mean $\alpha_0^2 e^{\zeta^2t}$. The Bergomi variances are the product of the forward-variance curve and a mean-one exponential of a centered Gaussian process with its variance correction. These factors admit the stated scenario representation. With several Brownian factors, the component correlated with the price can be represented by an appropriate normalized Brownian combination.
 \end{proof}
 
-\paragraph{When is the calibrated model unique?} Rubtsov~\cite[Theorem~2.3]{Rubtsov2026a} proves uniqueness for a regular nondegenerate diffusion factor, a sub-Gaussian joint start and a bound $27/4$ on the ratio of the volatility multiplier at any fixed time. In our notation $\sqrt r\le 27/4$ is sufficient for that range assumption. Rubtsov~\cite[Theorem~2.4]{Rubtsov2026b} obtains uniqueness at arbitrary ratios under stronger coefficient and regular-start conditions, including H\"older continuity of the initial conditional variance law. Theorem~5.1 of~\cite{Portier2026} treats smooth bounded factors with non-extreme correlation and either a regular random start or convergence of the variance multiplier with its spatial derivatives to a spatial constant at time zero. These results have additional hypotheses and are not used in our proofs. Theorem~\ref{thm:main}(ii) applies without uniqueness.
+\paragraph{When is the calibrated model unique?} The companion paper~\cite{PortierUniqueness} proves uniqueness in law under (H1) and (H2), for every ratio $r$ and for a variance that does not depend on the additional price noise $B^\perp$ of Section~\ref{sec:setting}, in two cases. In the first one, $A$ is constant between fixed dates and known at the time~$0$~\cite[Theorem~1.4]{PortierUniqueness}. Here $\rho\in[-1,1]$, and for $|\rho|=1$ the value of $A$ at a date has to be predictable from the past with an error that decreases like a power of the remaining time. The second case is continuous time with $|\rho|<1$ and a variance that is deterministic during a first period, which may be arbitrarily short~\cite[Theorem~1.3]{PortierUniqueness}. A condition on the increments of the variance covers diffusions, jump processes and rough processes. In both cases, Theorem~\ref{thm:main}(iii) applies, and the particle method converges along the whole sequence.
+
+Other results are known for factors that are Markov processes. Rubtsov~\cite[Theorem~2.3]{Rubtsov2026a} proves uniqueness for a regular nondegenerate diffusion factor, a sub-Gaussian joint start and a bound $27/4$ on the ratio of the volatility multiplier at any fixed time. In our notation $\sqrt r\le 27/4$ is sufficient for that range assumption. Rubtsov~\cite[Theorem~2.4]{Rubtsov2026b} obtains uniqueness at arbitrary ratios under stronger coefficient and regular-start conditions, including H\"older continuity of the initial conditional variance law. Theorem~5.1 of~\cite{Portier2026} treats smooth bounded factors with non-extreme correlation and either a regular random start or convergence of the variance multiplier with its spatial derivatives to a spatial constant at time zero. None of these results is used in our proofs, and Theorem~\ref{thm:main}(ii) applies without uniqueness.
 
 \subsection{Comparison with the literature}\label{ssec:literature}
 
@@ -230,7 +234,7 @@ Table~\ref{tab:literature} compares the results on the particle method. The last
 \toprule
  & Volatility & Initial price & Limits\\
 \midrule
-\multicolumn{4}{@{}l}{\textbf{Previous particle convergence results}}\\[2pt]
+\multicolumn{4}{@{}l}{\textbf{\color{soac}Previous particle convergence results}}\\[2pt]
 Djete~\cite{Djete2026} & one diffusion factor, $|\rho|<1$ & random, with a density & $N\to+\infty$ at fixed smoothing, then compactness as smoothing vanishes. The LSV application retains a positive quotient regularization.\\[3pt]
 Mustapha~\cite{Mustapha2024} & constant in time, finitely many values in a small range & random, regular and small & bandwidth $\to0$ slowly with $N$; regularization of the quotient fixed; continuous time\\[3pt]
 Reisinger, Tsianni~\cite{ReisingerTsianni2023,ReisingerTsianni2025} & one diffusion factor, bounded or of Heston type & known or random & rates in $N$ and $h$; regularization or bandwidth fixed\\[3pt]
@@ -280,7 +284,7 @@ The condition $R_N^{1-\lambda}h/\eps^2\to0$ makes the maximal conditional varian
 \node[main,right=of main] (unc) {Theorem~\ref{thm:uncapped}};
 \draw[ar] (flux)--(step); \draw[ar] (flux)--(moment); \draw[ar] (step)--(moment.north east); \draw[ar] (energy.south west)--(moment.north east);
 \draw[ar] (moment)--(edges); \draw[ar] (edges)--(lower); \draw[ar] (step.south east)--(lower.north west);
-\draw[ar] (lower)--(relations.north east); \draw[ar] (energy.south) to[out=-95,in=85] (relations.north east);
+\draw[ar] (lower)--(relations.north east); \draw[ar] ([xshift=1.5mm]energy.south west) to[out=-110,in=62] (relations.north east);
 \draw[ar] (moment.south east)--(relations.north west);
 \draw[ar] (relations)--(strong); \draw[ar] (pde)--(strong.north west); \draw[ar] (rig)--(strong.north east);
 \draw[ar] (strong)--(main); \draw[ar] (strong)--(ui); \draw[ar] (ui)--(ident); \draw[ar] (strong.south west)--(ident.north east); \draw[ar] (ident)--(main);
@@ -729,9 +733,9 @@ g^2=\sigma^4p^2(m^\lambda-1)^2\le\sigma^2\,wg .
 \end{equation}
 On compact subsets of $\ocinterval0T\times\R$, $w\in L^{1+\lambda}$ and $g\in L^{(1+\lambda)/\lambda}$. For a smooth function $\chi\ge0$ with compact support, it follows by regularization in $x$ that, for almost all $0<t_0<t$,
 \[
-\int\chi U^2(t,x)\,dx-\int\chi U^2(t_0,x)\,dx=\int_{t_0}^t\!\int\Bigl((\chi-\chi')Wg-\chi\,wg\Bigr)dx\,du .
+\int\chi U^2(t,x)\,dx-\int\chi U^2(t_0,x)\,dx=\int_{t_0}^t\!\int\Bigl((\chi-\chi')Ug-\chi\,wg\Bigr)dx\,du .
 \]
-We take $\chi(x)=\chi_0(x/R)/\cosh x$ with a cut-off function $\chi_0$ and let $R\to+\infty$. The functions $wg/\cosh x$ and $Wg/\cosh x$ are integrable, because $|g|\le C(p+q)$, $wg\le C(p^2+p^{1-\lambda}q^{1+\lambda})$ and $p$ satisfies~\eqref{eq:gauss}. Hence the identity holds for $\chi=1/\cosh x$, for which $|\chi'|\le\chi$. By~\eqref{eq:gw}, $2|U||g|\le wg+\sigma^2W^2$. We obtain
+We take $\chi(x)=\chi_0(x/R)/\cosh x$ with a cut-off function $\chi_0$ and let $R\to+\infty$. The functions $wg/\cosh x$ and $Ug/\cosh x$ are integrable, because $|g|\le C(p+q)$, $wg\le C(p^2+p^{1-\lambda}q^{1+\lambda})$ and $p$ satisfies~\eqref{eq:gauss}. Hence the identity holds for $\chi=1/\cosh x$, for which $|\chi'|\le\chi$. By~\eqref{eq:gw}, $2|U||g|\le wg+\sigma^2U^2$. We obtain
 \[
 \int\frac{U^2(t,x)}{\cosh x}\,dx\le\int\frac{U^2(t_0,x)}{\cosh x}\,dx+C\int_{t_0}^t\int\frac{U^2(u,x)}{\cosh x}\,dx\,du .
 \]
@@ -880,7 +884,7 @@ Let $\mathcal B_j^M$ be the density of paths initially in class $j$ that have le
 \[
  v_j^M q_j^M \ \ge\ y_j\,\frac{p}{b^M}\bigl(q_j^M-\mathcal B_j^M\bigr)^2 .
 \]
-We now take the limits in the order $M\to\infty$ at fixed $\tau,\theta,R$, then $\tau\to0$ at fixed $\theta,R$. Take a common diagonal for the weak limits and the occupation measures, including the occupation of $b^M$ itself. The latter is tight on compacts by uniform integrability and its limit marginal is common to all windows and partitions. On each compact set its limit $\bar b$ is positive almost surely by \eqref{eq:Vsmall} and the positive lower bound of $p$ there. Extend the nonnegative square divided by $b$ lower semicontinuously at $b=0$, or first truncate to $b$ bounded away from zero. This proves the corresponding lower bound in the occupation measure for fixed $\tau$.
+We now take the limits in the order $M\to+\infty$ at fixed $\tau,\theta,R$, then $\tau\to0$ at fixed $\theta,R$. Take a common diagonal for the weak limits and the occupation measures, including the occupation of $b^M$ itself. The latter is tight on compacts by uniform integrability and its limit marginal is common to all windows and partitions. On each compact set its limit $\bar b$ is positive almost surely by \eqref{eq:Vsmall} and the positive lower bound of $p$ there. Extend the nonnegative square divided by $b$ lower semicontinuously at $b=0$, or first truncate to $b$ bounded away from zero. This proves the corresponding lower bound in the occupation measure for fixed $\tau$.
 
 For $M>R$, the class of $A^M_u$ is the class of $A_u$ for all $u$. As $\tau\to0$, the mass changing class in a window tends to zero, including the paths entering the central range from outside. This follows by dominated convergence at times of continuity and at values away from the threshold atoms. The same argument applies to mass weighted by $A_t+1$. As in Section~\ref{sec:limit}, the weak limits $q_j^\tau$ form a Cauchy family in $L^1$, by comparison of the frozen classes with the current class. On a compact set they are bounded by $p$, so this is also strong $L^2$ convergence. The $v_j^\tau$ are weakly compact in $L^2$ there. The product thus passes to the limit when $\tau\to0$. If $\nu_{t,x}$ is the resulting joint occupation law of the class densities $(Q_1,\dots,Q_m)$ and $\bar b$, and $v_j$ is the limit flux density after division by $\sigma^2$, then $\sum_{j\le m}v_j\le p$ and
 \begin{equation}\label{eq:relM}
@@ -915,7 +919,7 @@ Since $\sum_{y_j\ge\iota}Q_j=\bar b\sum_{y_j\ge\iota}e_j/y_j$, the number $U=\su
 \[
 \Big|\frac p{\bar b}-U\Big|\le\frac{Q^\iota}{\bar b}+\frac1\iota\sum_j|e_j-u_j|\le\frac{Q^\iota}{\bar b}+\frac1\iota\Bigl(\sum_j\frac{(e_j-u_j)^2}{u_j}\Bigr)^{1/2}.
 \]
-Fix $d,\iota>0$. On $\{\bar b\ge d\}$, Markov's inequality and \eqref{eq:euM} bound the integrated probability that the square-root term exceeds $\eta$ by $\varrho(\theta,R)/(d\,\iota^2\eta^2)$. The corresponding probability for the first term is bounded by $(d\eta)^{-1}\int_\sK\int Q^\iota\,d\nu_{t,x}\,dx\,dt$. First let $\theta\to0$ and $R\to\infty$, then $\iota\downarrow0$, and finally $d\downarrow0$, using positivity of $\bar b$. The integrated probability that $p/\bar b$ differs from $U$ by more than $2\eta$ tends to zero. At each $(t,x)$ compare two independent samples from the common marginal in $\bar b$ to the same $U(t,x)$. Their probability of differing by more than $4\eta$ is bounded by twice the preceding error, uniformly after integration. The common marginal is therefore a Dirac measure for almost every $(t,x)$. Therefore, along the subsequence, $b^M\to b_*$ and $V_M\to V_*=b_*/p\in\oointerval0{+\infty}$, in measure on compact sets.
+Fix $d,\iota>0$. On $\{\bar b\ge d\}$, Markov's inequality and \eqref{eq:euM} bound the integrated probability that the square-root term exceeds $\eta$ by $\varrho(\theta,R)/(d\,\iota^2\eta^2)$. The corresponding probability for the first term is bounded by $(d\eta)^{-1}\int_\sK\int Q^\iota\,d\nu_{t,x}\,dx\,dt$. First let $\theta\to0$ and $R\to+\infty$, then $\iota\downarrow0$, and finally $d\downarrow0$, using positivity of $\bar b$. The integrated probability that $p/\bar b$ differs from $U$ by more than $2\eta$ tends to zero. At each $(t,x)$ compare two independent samples from the common marginal in $\bar b$ to the same $U(t,x)$. Their probability of differing by more than $4\eta$ is bounded by twice the preceding error, uniformly after integration. The common marginal is therefore a Dirac measure for almost every $(t,x)$. Therefore, along the subsequence, $b^M\to b_*$ and $V_M\to V_*=b_*/p\in\oointerval0{+\infty}$, in measure on compact sets.
 
 \textit{Step 3: identification.} Let $c^M_t=\sigma^2(t,X^M_t)A^M_t/V_M(t,X^M_t)$. By~\eqref{eq:Vsmall},
 \[
@@ -925,7 +929,7 @@ is small for $\iota$ small, uniformly in large $M$, and $c^M\le(C/\iota)(A+1)$ i
 \[
 \EE\Bigl[\int_0^T\Bigl(\sqrt{c_t^M}-g(t,X_t^M)\sqrt{A_t}\Bigr)^2dt\Bigr]\longrightarrow\int\!\!\int b_*\Bigl(\frac\sigma{\sqrt{V_*}}-g\Bigr)^2dx\,dt,
 \]
-because $A^M\to A$ in $L^1(\Omega\times[0,T])$ and the functions $b^M$ and $b^M\sigma^2/V_M=\sigma^2p$ are uniformly integrable. For the same reasons, $\EE^m\!\left[A_t\mid X_t\right]=V_*(t,X_t)$. For the generator identification, bounded continuous $g$ can approximate $\sigma/\sqrt{V_*}$ in $L^2(b_*\,dt\,dx)$, since $\int b_*\sigma^2/V_*=\int\sigma^2 p<\infty$. The difference of variances is controlled by the product of the square-root difference and the sum of the square roots, as in Proposition~\ref{prop:ident}. For the approximating generator with $g^2 A$ in place of $c^M$, truncate $A$ and then remove the truncation using $\EE\int_0^T A_u\,du<\infty$ and the fixed scenario marginal. This proves the martingale identities and hence that $m$ is the law of a calibrated model for $A$ with $V=V_*$.
+because $A^M\to A$ in $L^1(\Omega\times[0,T])$ and the functions $b^M$ and $b^M\sigma^2/V_M=\sigma^2p$ are uniformly integrable. For the same reasons, $\EE^m\!\left[A_t\mid X_t\right]=V_*(t,X_t)$. For the generator identification, bounded continuous $g$ can approximate $\sigma/\sqrt{V_*}$ in $L^2(b_*\,dt\,dx)$, since $\int b_*\sigma^2/V_*=\int\sigma^2 p<+\infty$. The difference of variances is controlled by the product of the square-root difference and the sum of the square roots, as in Proposition~\ref{prop:ident}. For the approximating generator with $g^2 A$ in place of $c^M$, truncate $A$ and then remove the truncation using $\EE\bigl[\int_0^TA_u\,du\bigr]<+\infty$ and the fixed scenario marginal. This proves the martingale identities and hence that $m$ is the law of a calibrated model for $A$ with $V=V_*$.
 
 \textit{Step 4: the particle method.} Let $\mathcal C_M$ and $\mathcal C$ be the sets of the laws of $(X,\omega)$ for the calibrated models for $A^M$ and $A$. By the first part, $\sup_{m\in\mathcal C_M}\mathsf d(m,\mathcal C)\to0$ as $M\to+\infty$. For a fixed $M$, Theorem~\ref{thm:main}(ii) shows that $\EE[\mathsf d(m^N,\mathcal C_M)\wedge1]\to0$ in the regime~\eqref{eq:regime}. The triangle inequality gives the last claim.
 \end{proof}
@@ -1159,7 +1163,7 @@ Quartic grid & 0.12 & 1.7 & 29\\
 \item \textbf{The usual kernel version.} In this version, the leverage at the price $X^i$ is a quotient of two kernel sums centred at $X^i$. Step~2 of the proof of Lemma~\ref{lem:lower} uses that the local variances of all the paths of a node contain the same factor $J_k$, and that the flux of a node is $J_kb_k$. For the kernel version, both facts hold only up to the variation of the estimate inside a bandwidth, and we have no bound on this variation that is uniform in $N$.
 \item \textbf{Large ratios for the standard estimator.} For $\lambda=1$ and $r\ge9+6\sqrt3$, the inequality of Lemma~\ref{lem:rigidity} is not available with our choice of the matrix $G$. Another matrix may give a better bound. The standard estimator converges in all our tests, and we know no example in which it fails.
 \item \textbf{Caps and number of paths.} In Theorem~\ref{thm:uncapped}, the caps are removed after the limit in $N$. A joint limit with prescribed growth of $M$ would require control of the estimates as the variance bounds widen and the admissible exponent shrinks. Direct simulation without substantive variance bounds is also open in the setting of this theorem.
-\item \textbf{Uniqueness.} Theorem~\ref{thm:main}(iii) needs the uniqueness of the calibrated model. Weaker assumptions for uniqueness directly give weaker assumptions for the convergence along the whole sequence. In particular, the uniqueness for $\rho=\pm1$ and for rough volatilities with a known initial price is not covered by the results quoted in Section~\ref{ssec:results}.
+\item \textbf{Uniqueness.} Theorem~\ref{thm:main}(iii) needs the uniqueness of the calibrated model. Weaker assumptions for uniqueness directly give weaker assumptions for the convergence along the whole sequence. The cases that remain open after~\cite{PortierUniqueness} are the variances without bounds and, in continuous time, the correlations $\rho=\pm1$ and a general variance that moves from the time~$0$ on. They are discussed in~\cite[Section~11]{PortierUniqueness}.
 \item \textbf{Stochastic interest rates.} With stochastic interest rates, the calibration condition contains a second conditional expectation, which is also estimated by particles in practice~\cite{GuyonHL2012}. The corresponding flux has no sign, and our proof does not apply directly.
 \end{enumerate}
 
@@ -1292,12 +1296,17 @@ preprint, arXiv:2406.14074 (2024).
 \bibitem{Portier2026}
 A.~Portier,
 \emph{Constructive existence of calibrated local-stochastic volatility models},
-preprint, \href{https://hexagonmath.org/2612.13526v1}{Hexagon 2612.13526v1} (2026).
+preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25846192}{doi:10.5281/zenodo.25846192}.
 
 \bibitem{Portier2026b}
 A.~Portier,
 \emph{Exact calibration of local-stochastic volatility models for every correlation $\rho\in[-1,1]$},
-preprint (2026), \href{https://doi.org/10.5281/zenodo.25849085}{doi:10.5281/zenodo.25849085}.
+preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25849085}{doi:10.5281/zenodo.25849085}.
+
+\bibitem{PortierUniqueness}
+A.~Portier,
+\emph{Uniqueness in law for calibrated local-stochastic volatility models},
+preprint (2027).
 
 \bibitem{ReisingerTsianni2023}
 C.~Reisinger and M.~O.~Tsianni,
@@ -1317,7 +1326,7 @@ version~5, preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.2554862
 \bibitem{Rubtsov2026b}
 B.~Rubtsov,
 \emph{Uniqueness for calibrated local-stochastic volatility models at arbitrary volatility ratios},
-preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25578160}{doi:10.5281/zenodo.25578160}.
+version~2, preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25837290}{doi:10.5281/zenodo.25837290}.
 
 \bibitem{StroockVaradhan1979}
 D.~W.~Stroock and S.~R.~S.~Varadhan,

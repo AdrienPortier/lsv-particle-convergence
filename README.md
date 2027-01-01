@@ -2,7 +2,12 @@
 
 **Adrien Portier** · Master's student in Actuarial Science, UCLouvain, Belgium
 
-[![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/lsv-particle-convergence.pdf) [![Hexagon](https://img.shields.io/badge/Hexagon-2701.00245v1-0d7a72.svg)](https://hexagonmath.org/2701.00245v1) [![Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.25858454.svg)](https://doi.org/10.5281/zenodo.25858454) [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5975--0419-A6CE39.svg)](https://orcid.org/0009-0008-5975-0419)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/lsv-particle-convergence.pdf)
+[![Hexagon](https://img.shields.io/badge/Hexagon-2701.00245v1-0d7a72.svg)](https://hexagonmath.org/2701.00245v1)
+[![Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.25858454.svg)](https://doi.org/10.5281/zenodo.25858454)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5975--0419-A6CE39.svg)](https://orcid.org/0009-0008-5975-0419)
+[![Code license: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
+[![Paper license: CC BY 4.0](https://img.shields.io/badge/Paper_license-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 The [paper](paper/lsv-particle-convergence.pdf) proves particle approximation for calibrated local-stochastic volatility models whose prescribed stochastic variance may be unbounded or arbitrarily close to zero. The particle count, time step and bandwidth are taken to their limits with fixed variance bounds. Removing both bounds in a second limit gives approximation of the calibrated laws for the original variance. Both limits allow non-Markovian variance and every correlation $\rho\in[-1,1]$ between the price Brownian motion and the designated Brownian motion of the variance scenario, including $\rho=\pm1$.
 
@@ -41,7 +46,7 @@ The refined references use eight seeds per grid. Each OU model uses 2.56 million
 
 The final column measures the relative change in the reference leverage denominator when the time step is halved. The slopes are descriptive of the joint test grids. See [Figure 3](paper/lsv-particle-convergence.pdf#page=27), [Table 2](paper/lsv-particle-convergence.pdf#page=28) and the [numerical diagnostics](data/reference-metrics.json).
 
-## Reproducing the results
+## Reproduce the results
 
 From the repository root, use Python 3.12 for the data reduction.
 
@@ -68,7 +73,28 @@ The rough simulation computes the discrete Volterra convolution by zero-padded F
 - [code/](code/) contains the particle simulator, the CUDA reference simulator and the data-reduction scripts. The original aggregation scripts are retained for the historical baseline.
 - [data/](data/) contains the original per-run diagnostics, the fine-reference records and the derived metrics. All experiments use a synthetic market.
 
-## Related LSV papers
+## Related papers
 
 - [Constructive Existence of Calibrated Local-Stochastic Volatility Models](https://github.com/AdrienPortier/constructive-existence-of-calibrated-local-stochastic-volatility-models)
 - [Exact Calibration of Local-Stochastic Volatility Models for Every Correlation](https://github.com/AdrienPortier/exponential-clock-lsv-calibration)
+
+## Use of AI
+
+This paper was written with extensive help from AI tools: Claude Opus (Anthropic) and Codex (OpenAI). They assisted with the proofs, the programs and the text. The author directed the work and is responsible for its content. The author has checked and understood some parts of the paper, but not all of them. The paper has not been peer reviewed, and corrections are welcome as issues in this repository.
+
+## Citation
+
+```bibtex
+@misc{portier2027particle,
+  title  = {Convergence of the Particle Method for Calibrated Local-Stochastic Volatility Models},
+  author = {Portier, Adrien},
+  year   = {2027},
+  note   = {Preprint, Hexagon 2701.00245v1},
+  doi    = {10.5281/zenodo.25858454},
+  url    = {https://hexagonmath.org/2701.00245v1}
+}
+```
+
+## License
+
+The paper is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the code under the [Apache License 2.0](LICENSE).

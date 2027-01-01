@@ -13,7 +13,7 @@ Particles deposit mass at price nodes and interpolate the squared leverage with 
 | Paper | Question | Result | Preprint |
 | :--- | :--- | :--- | :--- |
 | **This paper:** Convergence of the Particle Method | Does a solution exist, and does the particle method find it? | Solutions exist, and the method converges to the set of all solutions. | [Hexagon](https://hexagonmath.org/2701.00245v1)<br>[Zenodo](https://doi.org/10.5281/zenodo.25858454) |
-| [Uniqueness in Law](https://github.com/AdrienPortier/lsv-uniqueness-in-law) | Is there only one solution? | Yes, for a volatility updated at fixed dates, and in continuous time after a first period with deterministic volatility, under the conditions of the paper. | [Hexagon](https://hexagonmath.org/2701.00240v1)<br>[Zenodo](https://doi.org/10.5281/zenodo.25858448) |
+| [Uniqueness in Law](https://github.com/AdrienPortier/lsv-uniqueness-in-law) | Is there only one solution? | Yes, for a volatility updated at fixed dates, and in continuous time after a first period with deterministic volatility, under the conditions of the paper. | [Hexagon](https://hexagonmath.org/2701.00240v1)<br>[Zenodo](https://doi.org/10.5281/zenodo.25858559) |
 
 In the cases of the uniqueness paper, the calibrated model therefore exists, is unique, depends continuously on the market local volatility, and is the limit of the particle method. Both papers assume a known initial price and a market local volatility that is Hölder continuous, bounded and bounded away from zero, and both allow a volatility that is not Markovian.
 

@@ -73,11 +73,11 @@
 \maketitle
 
 \begin{abstract}
-We prove that a matched-weight particle scheme approximates calibrated local-stochastic volatility models whose prescribed stochastic variance $A$ need not have a deterministic upper or positive lower bound. The variance may be non-Markovian, including rough and jump processes. The initial price is deterministic, the market local volatility $\sigma$ is H\"older continuous, bounded and uniformly positive, and the correlation may take any value in $[-1,1]$.
+We prove that a matched-weight particle scheme approximates calibrated local-stochastic volatility models whose prescribed stochastic variance $A$ need not have a deterministic upper or positive lower bound. The variance may be non-Markovian, including rough and jump processes. The initial price is deterministic and the market local volatility $\sigma$ is H\"older continuous, bounded and uniformly positive. The results allow any correlation $\rho\in[-1,1]$ between the price Brownian motion and the designated Brownian motion of the variance scenario, including $\rho=\pm1$.
 
 We first take the joint particle, time-step and bandwidth limit with fixed bounds on $A$. For the standard nodal estimator, we prove convergence when the ratio of variance bounds is strictly less than $9+6\sqrt3$, with $N\eps\to\infty$ and $h/\eps^2\to0$. A market-density correction covers any finite ratio with an admissible exponent $\lambda<1$, $N\eps\to\infty$, $R_N\to\infty$ and $R_N^{1-\lambda}h/\eps^2\to0$. At fixed bounds, joint subsequential limits of the conditional-variance estimate and the empirical path law are calibrated. Uniqueness in law gives convergence in probability of the leverage locally in measure and of empirical prices for bounded, almost surely continuous path payoffs.
 
-We then remove both variance bounds. For nonnegative c\`adl\`ag $A$ that is positive almost everywhere in time and probability and satisfies $\EE\!\left[\int_0^T A_t\,dt\right]<\infty$, the empirical path and scenario laws approach the set of calibrated laws for $A$ in this order of limits. No convergence rate is derived. With temporally refined Monte Carlo references, fitted log--log slopes of the standard nodal error range from $-0.43$ to $-0.35$ across the four tested models under the joint mesh schedule.
+We then remove both variance bounds. For nonnegative c\`adl\`ag $A$ that is positive almost everywhere in time and probability and satisfies $\EE\!\left[\int_0^T A_t\,dt\right]<\infty$, the empirical path and scenario laws approach the set of calibrated laws for $A$ in this order of limits. No convergence rate is derived. We illustrate the method numerically, including for rough Bergomi.
 \end{abstract}
 
 \noindent\textbf{Keywords.} Local-stochastic volatility, calibration, particle method, leverage function, McKean--Vlasov equation, conditional expectation, propagation of chaos, compensated compactness, rough volatility.
@@ -92,9 +92,9 @@ Let $X$ be the logarithm of a forward price, let $A$ be the prescribed stochasti
 \begin{equation}\label{eq:model}
 dX_t=\sigma(t,X_t)\sqrt{\frac{A_t}{V(t,X_t)}}\,dW_t-\frac12\,\sigma^2(t,X_t)\,\frac{A_t}{V(t,X_t)}\,dt,\qquad V(t,x)=\EE\!\left[A_t\mid X_t=x\right],
 \end{equation}
-where the Brownian motion $W$ has the correlation $\rho$ with the noise of the volatility. The normalization makes the conditional drift and variance agree with those of the market local-volatility model. Thus any solution has the market marginals, as shown in Section~\ref{sec:setting}; this is the Markovian projection principle of~\cite{Gyongy1986,BrunickShreve2013}. The function $\sigma/\sqrt V$ is called the leverage function. The difficulty is that $V$ depends on the joint law of $(X_t,A_t)$, which depends on $V$.
+Here $W$ drives the price, and $B$ is the designated Brownian motion of the variance scenario. Their correlation is specified by $\langle W,B\rangle_t=\rho t$. The normalization makes the conditional drift and variance agree with those of the market local-volatility model. Thus any solution has the market marginals, as shown in Section~\ref{sec:setting}; this is the Markovian projection principle of~\cite{Gyongy1986,BrunickShreve2013}. The function $\sigma/\sqrt V$ is called the leverage function. The difficulty is that $V$ depends on the joint law of $(X_t,A_t)$, which depends on $V$.
 
-The target variance $A$ may be unbounded and may approach zero. Theorem~\ref{thm:uncapped} gives a particle approximation in two limits. We first run the scheme with fixed lower and upper bounds imposed on $A$ and take the joint particle, time-step and bandwidth limit. We then let the lower bound tend to zero and the upper bound tend to infinity. The boundedness and uniform positivity of the market local volatility $\sigma$ are assumed throughout.
+The target variance $A$ may be unbounded and may approach zero. Theorem~\ref{thm:uncapped} gives a particle approximation in two limits. We first run the scheme with fixed lower and upper bounds imposed on $A$ and take the joint particle, time-step and bandwidth limit. We then let the lower bound tend to zero and the upper bound tend to infinity. Both limits allow the full range $\rho\in[-1,1]$, including $W=\pm B$ at $\rho=\pm1$. The market local volatility $\sigma$ is bounded and uniformly positive throughout.
 
 Guyon and Henry-Labord\`ere~\cite{GuyonHL2011,GuyonHL2012} solve this problem by simulation. One simulates $N$ paths $(X^i,A^i)$ together and, at each time step, replaces $V(t,x)$ by a weighted mean of the values $A^i$ of the paths whose price is close to $x$. This \emph{particle method} is a standard tool in banks. The equation~\eqref{eq:model} is singular, because a conditional expectation is not a continuous function of the joint law. For this reason, the usual theory of interacting particles does not apply. Section~\ref{ssec:literature} describes what was known about the convergence of the method.
 
@@ -132,7 +132,7 @@ The direct kernel estimator centers its weights at the evaluation price. Guyon a
 Theorem~\ref{thm:main} treats the particle limit at fixed variance bounds under (H1) and (H2). Theorem~\ref{thm:uncapped} keeps (H1) and relaxes (H2) as specified below. The scenario and the calibrated model are defined in Section~\ref{sec:setting}.
 \begin{enumerate}
 \item[\textup{(H1)}] The initial log price $x_0$ is known. The local volatility $\sigma$ is H\"older continuous on $[0,T]\times\R$, bounded, and bounded away from $0$.
-\item[\textup{(H2)}] The squared volatility $A$ is a c\`adl\`ag process, adapted to the filtration of a volatility scenario which contains its driving noise $B$, and $\am\le A_t\le\ap$ with constants $0<\am\le\ap$. The correlation $\rho\in[-1,1]$ between $W$ and $B$ is arbitrary.
+\item[\textup{(H2)}] The squared volatility $A$ is a c\`adl\`ag process, adapted to the filtration of a volatility scenario carrying the Brownian motion $B$, and $\am\le A_t\le\ap$ with constants $0<\am\le\ap$. The correlation $\rho\in[-1,1]$ between $W$ and $B$ is arbitrary.
 \end{enumerate}
 The variance is a prescribed functional of the scenario and may depend on the whole past of several factors. The scenario law is fixed before solving for the calibrated price. It may have jumps, be a rough process, or be constant between fixed dates. Let
 \[
@@ -200,7 +200,7 @@ A^M_t\defeq\min\bigl(\max(A_t,\tfrac1M),M\bigr).
 
 \begin{mainresult}
 \begin{theorem}[Removing the caps]\label{thm:uncapped}
-Assume \textup{(H1)} and the scenario setup of Section~\ref{sec:setting}. Suppose $A_t>0$ almost surely for almost every $t$ and $\EE\bigl[\int_0^TA_t\,dt\bigr]<+\infty$. Every sequence of calibrated models for $A^M$, $M\to+\infty$, has a subsequence along which the functions $V$ converge locally in measure on $\ocinterval0T\times\R$ and the laws converge weakly to those of a calibrated model for $A$. Consequently, if the particle method is used with the caps $1/M$ and $M$ and an exponent satisfying~\eqref{eq:C} for $r=M^2$, then, for every distance $\mathsf d$ that metrizes the weak convergence of probability measures,
+Assume \textup{(H1)} and the scenario setup of Section~\ref{sec:setting}, with any correlation $\rho\in[-1,1]$. Suppose $A_t>0$ almost surely for almost every $t$ and $\EE\bigl[\int_0^TA_t\,dt\bigr]<+\infty$. Every sequence of calibrated models for $A^M$, $M\to+\infty$, has a subsequence along which the functions $V$ converge locally in measure on $\ocinterval0T\times\R$ and the laws converge weakly to those of a calibrated model for $A$. Consequently, if the particle method is used with the caps $1/M$ and $M$ and an exponent satisfying~\eqref{eq:C} for $r=M^2$, then, for every distance $\mathsf d$ that metrizes the weak convergence of probability measures,
 \[
 \lim_{M\to+\infty}\ \limsup\ \EE\bigl[\mathsf d(m^{N,M},\mathcal C)\wedge1\bigr]=0 .
 \]
@@ -305,7 +305,7 @@ see~\cite[Chapters~1 and~2]{Friedman1964}. In the sense of distributions, $\part
 \[
 W_t\defeq\rho B_t+\sqrt{1-\rho^2}\,B^\perp_t .
 \]
-In the applications, $A$ depends on $B$ and on other factors, but not on $B^\perp$. This is the meaning of the correlation $\rho$. It is not used in the proofs.
+In the applications, $A$ is driven by $B$ and possibly other factors, while $B^\perp$ serves to construct the price noise. The proofs also allow $A$ to depend on $B^\perp$.
 
 \begin{definition}\label{def:calibrated}
 A \emph{calibrated model} is a filtered probability space with a filtration $(\cF_t)$, a random element $\omega$ with the law of the scenario such that $\cG_t\subset\cF_t$, and a continuous adapted process $X$ with $X_0=x_0$, such that

@@ -4,7 +4,7 @@
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/lsv-particle-convergence.pdf) [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5975--0419-A6CE39.svg)](https://orcid.org/0009-0008-5975-0419)
 
-The [paper](paper/lsv-particle-convergence.pdf) proves particle approximation for calibrated local-stochastic volatility models whose prescribed stochastic variance may be unbounded or arbitrarily close to zero. The particle count, time step and bandwidth are taken to their limits with fixed variance bounds. Removing both bounds in a second limit gives approximation of the calibrated laws for the original variance. The model permits non-Markovian variance and correlations through both endpoints.
+The [paper](paper/lsv-particle-convergence.pdf) proves particle approximation for calibrated local-stochastic volatility models whose prescribed stochastic variance may be unbounded or arbitrarily close to zero. The particle count, time step and bandwidth are taken to their limits with fixed variance bounds. Removing both bounds in a second limit gives approximation of the calibrated laws for the original variance. Both limits allow non-Markovian variance and every correlation $\rho\in[-1,1]$ between the price Brownian motion and the designated Brownian motion of the variance scenario, including $\rho=\pm1$.
 
 Particles deposit mass at price nodes and interpolate the squared leverage with the same weights. The resulting nodal variance flux and a compensated-compactness argument identify the conditional-variance estimate in the particle limit.
 

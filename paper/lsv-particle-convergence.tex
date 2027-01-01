@@ -1,0 +1,1348 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor,framed,xspace,placeins}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{hyperref}
+
+\definecolor{linkcolor}{HTML}{0F4F9E}
+\definecolor{oursc}{HTML}{0F4F9E}
+\definecolor{soac}{HTML}{B5480A}
+\definecolor{thirdc}{HTML}{2FA37C}
+\definecolor{fourthc}{HTML}{A06CD5}
+\hypersetup{
+  colorlinks=true, linkcolor=linkcolor, citecolor=linkcolor, urlcolor=linkcolor,
+  pdfauthor={Adrien Portier},
+  pdftitle={Convergence of the particle method for calibrated local-stochastic volatility models}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+% Intervals: [a,b] closed, ]a,b[ open.
+\newcommand{\oointerval}[2]{\mathopen{]}#1,#2\mathclose{[}}
+\newcommand{\cointerval}[2]{\mathopen{[}#1,#2\mathclose{[}}
+\newcommand{\ocinterval}[2]{\mathopen{]}#1,#2\mathclose{]}}
+\newcommand{\PP}{\mathrm{P}}
+\newcommand{\EE}{\mathrm{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\defeq}{\triangleq}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\am}{a_-}
+\newcommand{\ap}{a_+}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\sK}{\mathsf K}
+\newcommand{\us}{\textbf{\color{oursc}This paper}\xspace}
+\newcommand{\soa}{\textbf{\color{soac}Quartic grid}\xspace}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\IVerror}[2]{\ensuremath{#1\,({#2})}}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\belowcaptionskip}{5pt}
+
+\newenvironment{mainresult}
+  {\def\FrameCommand{{\color{black!60}\vrule width 1.2pt}\hspace{9pt}}%
+   \MakeFramed{\advance\hsize-\width\FrameRestore}}
+  {\endMakeFramed}
+
+\title{Convergence of the particle method\\for calibrated local-stochastic volatility models}
+\author{Adrien Portier\thanks{\href{mailto:portier.adrien@outlook.com}{portier.adrien@outlook.com}.}\\[2pt]
+\small Master's student in Actuarial Science, UCLouvain, Belgium}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We study an interacting particle scheme for calibrated local-stochastic volatility models. The same compactly supported weights are used to estimate the conditional variance on a price grid and to interpolate the squared leverage. The initial price is deterministic, the market local volatility is H\"older continuous and uniformly positive and bounded, and the prescribed stochastic variance is c\`adl\`ag and bounded above and away from zero. The variance may be non-Markovian, including rough and jump processes, and the correlation may take any value in $[-1,1]$. For the standard nodal estimator, convergence holds when the ratio of the variance bounds is strictly less than $9+6\sqrt3$, with $N\eps\to\infty$ and $h/\eps^2\to0$. For any finite variance ratio, an admissible exponent $\lambda$ in a market-density correction gives convergence when $N\eps\to\infty$, $R_N\to\infty$ and $R_N^{1-\lambda}h/\eps^2\to0$. Joint subsequential limits of the estimated leverage and the empirical path law are calibrated. Uniqueness in law gives convergence in probability of the leverage locally in measure and of empirical prices for bounded, almost surely continuous path payoffs. A second limit, taken after the particle limit, removes the variance bounds for nonnegative scenarios that are positive almost everywhere and integrable in time and expectation. No convergence rate is derived. With temporally refined Monte Carlo references, fitted log--log slopes of the standard nodal error range from $-0.43$ to $-0.35$ over the four tested models. These slopes describe the tested joint mesh schedule.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Local-stochastic volatility, calibration, particle method, leverage function, McKean--Vlasov equation, conditional expectation, propagation of chaos, compensated compactness, rough volatility.
+
+\noindent\textbf{MSC 2020.} 91G20; 91G60; 60H35; 65C35; 60K35; 35B27.
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The model and the particle method}
+
+Let $X$ be the logarithm of a forward price, let $A_t>0$ be the squared stochastic volatility, and let $\sigma(t,x)$ be the local volatility of the market, which Dupire's formula~\cite{Dupire1994} gives from the vanilla options. The calibrated local-stochastic volatility model is
+\begin{equation}\label{eq:model}
+dX_t=\sigma(t,X_t)\sqrt{\frac{A_t}{V(t,X_t)}}\,dW_t-\frac12\,\sigma^2(t,X_t)\,\frac{A_t}{V(t,X_t)}\,dt,\qquad V(t,x)=\EE\!\left[A_t\mid X_t=x\right],
+\end{equation}
+where the Brownian motion $W$ has the correlation $\rho$ with the noise of the volatility. The normalization makes the conditional drift and variance agree with those of the market local-volatility model. Thus any solution has the market marginals, as shown in Section~\ref{sec:setting}; this is the Markovian projection principle of~\cite{Gyongy1986,BrunickShreve2013}. The function $\sigma/\sqrt V$ is called the leverage function. The difficulty is that $V$ depends on the joint law of $(X_t,A_t)$, which depends on $V$.
+
+Guyon and Henry-Labord\`ere~\cite{GuyonHL2011,GuyonHL2012} solve this problem by simulation. One simulates $N$ paths $(X^i,A^i)$ together and, at each time step, replaces $V(t,x)$ by a weighted mean of the values $A^i$ of the paths whose price is close to $x$. This \emph{particle method} is a standard tool in banks. The equation~\eqref{eq:model} is singular, because a conditional expectation is not a continuous function of the joint law. For this reason, the usual theory of interacting particles does not apply. Section~\ref{ssec:literature} describes what was known about the convergence of the method.
+
+\paragraph{The algorithm.} Let $t_n=nh$, $0\le n\le T/h$, be the time grid and let $k\eps$, $k\in\Z$, be the nodes of a grid of log prices. The Borel weight function $\varphi:\R\to[0,1]$ has compact support, is continuous almost everywhere, and satisfies $\sum_{k\in\Z}\varphi(y-k)=1$ for every $y$. Integration of this partition of unity over one period gives $\int_{\R}\varphi=1$. Set $\varphi_k(x)=\varphi(x/\eps-k)$. The two usual choices are the \emph{hat functions} $\varphi(y)=(1-|y|)^+$, for which each path is shared between the two nearest nodes, and the \emph{bins} $\varphi=\ind_{[0,1[}$. Let $p(t,\cdot)$ be the density of the log price given by the market. At the time $t_n$, compute for every node
+\begin{equation}\label{eq:abP}
+a_k=\frac1N\sum_{i=1}^N\varphi_k(X^i_{t_n}),\qquad b_k=\frac1N\sum_{i=1}^NA^i_{t_n}\varphi_k(X^i_{t_n}),\qquad P_k=\int_\R\varphi_k(x)\,p(t_n,x)\,dx .
+\end{equation}
+For $n=0$, all the paths are at $x_0$ and $P_k=\varphi_k(x_0)$. The ratio $b_k/a_k$ is the estimate of $V(t_n,k\eps)$.
+
+\begin{mainresult}
+\noindent\textbf{The particle method.} Fix an exponent $\lambda\in\ocinterval01$ and a cap $R_N\ge1$. At each time step:
+\begin{enumerate}
+\item[\textbf{1.}] \textbf{Nodes.} For every node with $a_k>0$, set
+\begin{equation}\label{eq:J}
+J_k=\min\Bigl(\frac{P_k}{a_k},R_N\Bigr)^{1-\lambda}\,\frac{a_k}{b_k}.
+\end{equation}
+The density factor is defined to be one for $\lambda=1$. Set $J_k=0$ at empty nodes.
+\item[\textbf{2.}] \textbf{Interpolation with the same weights.} The squared leverage function is
+\begin{equation}\label{eq:L}
+L_n(x)=\sigma^2(t_n,x)\sum_{k\in\Z}\varphi_k(x)\,J_k .
+\end{equation}
+\item[\textbf{3.}] \textbf{Step of the paths.}
+\begin{equation}\label{eq:euler}
+X^i_{t_{n+1}}=X^i_{t_n}+\sqrt{A^i_{t_n}L_n(X^i_{t_n})}\,\bigl(W^i_{t_{n+1}}-W^i_{t_n}\bigr)-\frac h2\,A^i_{t_n}L_n(X^i_{t_n}).
+\end{equation}
+\end{enumerate}
+\end{mainresult}
+
+For $\lambda=1$, the first factor of~\eqref{eq:J} is one and $J_k=a_k/b_k$ at occupied nodes. We call this the \emph{standard nodal estimator}. For $\lambda<1$, the density correction acts on the squared leverage at each node. It lowers the squared leverage where $a_k>P_k$ and raises it where $a_k<P_k$. Theorem~\ref{thm:main} shows that the correction vanishes in the limit in its stated regime. Computing it requires the market nodal masses in addition to the conditional-variance estimate.
+
+The direct kernel estimator centers its weights at the evaluation price. Guyon and Henry-Labord\`ere also describe computing the estimate on a grid and using spline interpolation~\cite{GuyonHL2012}. Here the deposition and interpolation weights coincide. This property gives the nodal flux identity used below. Section~\ref{sec:numerics} compares the nodal estimators with a fine-grid implementation of a quartic kernel.
+
+\subsection{Main results}\label{ssec:results}
+
+The assumptions are as follows. The precise definitions are in Section~\ref{sec:setting}.
+\begin{enumerate}
+\item[\textup{(H1)}] The initial log price $x_0$ is known. The local volatility $\sigma$ is H\"older continuous on $[0,T]\times\R$, bounded, and bounded away from $0$.
+\item[\textup{(H2)}] The squared volatility $A$ is a c\`adl\`ag process, adapted to the filtration of a volatility scenario which contains its driving noise $B$, and $\am\le A_t\le\ap$ with constants $0<\am\le\ap$. The correlation $\rho\in[-1,1]$ between $W$ and $B$ is arbitrary.
+\end{enumerate}
+The variance is a prescribed functional of the scenario and may depend on the whole past of several factors. The scenario law is fixed before solving for the calibrated price. It may have jumps, be a rough process, or be constant between fixed dates. Let
+\[
+r\defeq\frac{\ap}{\am}
+\]
+be the ratio between the extreme squared volatilities, so that $\sqrt r$ is the ratio between the extreme volatilities. The exponent $\lambda$ has to satisfy the following condition:
+\begin{equation}\label{eq:C}
+\lambda\,(1-w^2)(rw^2-1)<4w^2+4\sqrt\lambda\,w\qquad\text{for every }w\in\bigl[r^{-1/2},1\bigr].
+\end{equation}
+
+\begin{mainresult}
+\begin{theorem}[Convergence of the particle method]\label{thm:main}
+Assume \textup{(H1)}, \textup{(H2)} and~\eqref{eq:C}. Let $N\to+\infty$, $h\to0$ and $\eps\to0$. If $\lambda<1$, take $R_N\to+\infty$. Assume
+\begin{equation}\label{eq:regime}
+N\eps\to+\infty\qquad\text{and}\qquad R_N^{1-\lambda}\,\frac h{\eps^2}\to0 ,
+\end{equation}
+with $R_N^{1-\lambda}=1$ for $\lambda=1$. Use the continuous path interpolation \eqref{eq:interp}.
+\begin{enumerate}
+\item[\textup{(i)}] \textbf{Smile.} For every maturity $t\in[0,T]$ and every strike $K$, the price $\frac1N\sum_i(e^{X^i_t}-K)^+$ converges in $L^1$ to the market price.
+\item[\textup{(ii)}] \textbf{Leverage and law.} Every subsequence has a further subsequence along which the pair $(V^N,m^N)$ converges in law in the product of the local-in-measure topology on $\ocinterval0T\times\R$ and the weak topology on path and scenario laws. Almost every realization $(V,m)$ of the limit satisfies Definition~\ref{def:calibrated}, with $m$ the joint law of the calibrated price and its scenario. In particular, calibrated models exist.
+\item[\textup{(iii)}] \textbf{Unique model.} If the calibrated model is unique in law, then along the whole sequence, the estimates of $V$ converge in probability, locally in measure, and for every bounded payoff $\Xi$ which is almost surely continuous under the calibrated model,
+\[
+\frac1N\sum_{i=1}^N\Xi(X^i)\longrightarrow\EE\bigl[\Xi(X)\bigr]\qquad\text{in probability.}
+\]
+\end{enumerate}
+\end{theorem}
+\end{mainresult}
+
+\begin{mainresult}
+\begin{proposition}[Admissible exponents]\label{prop:C}
+Condition~\eqref{eq:C} holds in each of the following cases.
+\begin{enumerate}
+\item[\textup{(a)}] $\lambda=1$, the standard estimator, and $r<9+6\sqrt3=19.39\dots$ This bound is exact: if $\lambda=1$ and $r\ge9+6\sqrt3$, then~\eqref{eq:C} fails.
+\item[\textup{(b)}] $r>1$ is arbitrary and $\displaystyle\lambda\le\min\Bigl(1,\frac4{(\sqrt r-1)^2}\Bigr)$.
+\end{enumerate}
+\end{proposition}
+\end{mainresult}
+
+Case (a) allows a volatility that varies between $10\,\%$ and $44\,\%$. Case (b) covers every ratio with an explicit exponent. Figure~\ref{fig:lambda} shows the supremum of the admissible exponents. For a volatility between $5\,\%$ and $50\,\%$, that is, $r=100$, the supremum is approximately $0.08743$. The strict condition excludes the boundary value when it binds. The condition~\eqref{eq:C} comes from our proof. We do not know whether the standard estimator can fail to converge for a larger ratio, and in our tests it converges for $r=100$ and without caps.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11.5cm,height=6.2cm,xmode=log,ymode=log,xmin=2,xmax=40,ymin=0.002,ymax=3,
+ xlabel={ratio $\sqrt r$ between the largest and the smallest volatility},ylabel={exponent $\lambda$},
+ xtick={2,3,4.4,10,20,40},xticklabels={2,3,4.4,10,20,40},ytick={0.01,0.1,1},yticklabels={0.01,0.1,1},
+ legend style={at={(0.03,0.04)},anchor=south west,draw=none,fill=none,font=\small},legend cell align=left,
+ axis line style={black!60},tick style={black!60},grid=major,grid style={black!10}]
+\addplot[draw=oursc,very thick] coordinates {(2.0000,1.00000) (3.0000,1.00000) (4.0000,1.00000) (4.4037,0.99998) (4.5000,0.92815) (4.9934,0.65531) (5.5409,0.46985) (6.1484,0.34138) (6.8225,0.25091) (7.5706,0.18627) (8.4006,0.13951) (9.3217,0.10530) (10.3438,0.08003) (11.4779,0.06119) (12.7363,0.04704) (14.1328,0.03634) (15.6823,0.02819) (17.4018,0.02196) (19.3098,0.01716) (21.4270,0.01346) (23.7763,0.01058) (26.3832,0.00834) (29.2759,0.00659) (32.4858,0.00522) (36.0476,0.00414) (40.0000,0.00329)};
+\addlegendentry{supremum of admissible $\lambda$}
+\addplot[draw=soac,thick,dashed] coordinates {(2.0000,1.00000) (3.0000,1.00000) (3.1500,0.86533) (3.5552,0.61262) (4.0126,0.44072) (4.5289,0.32121) (5.1115,0.23662) (5.7691,0.17587) (6.5113,0.13169) (7.3490,0.09923) (8.2944,0.07518) (9.3615,0.05721) (10.5659,0.04371) (11.9252,0.03351) (13.4594,0.02577) (15.1909,0.01986) (17.1452,0.01535) (19.3510,0.01188) (21.8405,0.00921) (24.6503,0.00715) (27.8216,0.00556) (31.4008,0.00433) (35.4406,0.00337) (40.0000,0.00263)};
+\addlegendentry{explicit choice $\min(1,4/(\sqrt r-1)^2)$}
+\addplot[only marks,mark=o,mark size=2pt,black,mark options={fill=white}] coordinates {(4.4037,1)};
+\node[font=\small,anchor=south west] at (axis cs:4.5,1.02) {$r=9+6\sqrt3$};
+\end{axis}
+\end{tikzpicture}
+\caption{The blue curve is the supremum of the admissible exponents. The standard nodal estimator $\lambda=1$ is admissible strictly to the left of the open marker. On the descending part the supremum is excluded.}
+\label{fig:lambda}
+\end{figure}
+
+\paragraph{Volatilities without caps.} The caps are needed in Theorem~\ref{thm:main}, but they may be removed afterwards. Let $A$ be a nonnegative c\`adl\`ag adapted scenario process, and for $M\ge1$ let
+\begin{equation}\label{eq:cap}
+A^M_t\defeq\min\bigl(\max(A_t,\tfrac1M),M\bigr).
+\end{equation}
+
+\begin{mainresult}
+\begin{theorem}[Removing the caps]\label{thm:uncapped}
+Assume \textup{(H1)} and the scenario setup of Section~\ref{sec:setting}. Suppose $A_t>0$ almost surely for almost every $t$ and $\EE\bigl[\int_0^TA_t\,dt\bigr]<+\infty$. Every sequence of calibrated models for $A^M$, $M\to+\infty$, has a subsequence along which the functions $V$ converge locally in measure on $\ocinterval0T\times\R$ and the laws converge weakly to those of a calibrated model for $A$. Consequently, if the particle method is used with the caps $1/M$ and $M$ and an exponent satisfying~\eqref{eq:C} for $r=M^2$, then, for every distance $\mathsf d$ that metrizes the weak convergence of probability measures,
+\[
+\lim_{M\to+\infty}\ \limsup\ \EE\bigl[\mathsf d(m^{N,M},\mathcal C)\wedge1\bigr]=0 .
+\]
+Here, $m^{N,M}$ is the empirical measure of the paths and of their scenarios, $\mathcal C$ is the set of the laws of the calibrated models for $A$, and the inner upper limit is taken in the regime~\eqref{eq:regime} at fixed $M$, using an exponent $\lambda_M$ admissible for $r=M^2$. The choice in Proposition~\ref{prop:C}(b) is of order $M^{-2}$ as $M\to\infty$.
+\end{theorem}
+\end{mainresult}
+
+\begin{corollary}[Stochastic variance factors used in practice]\label{cor:models}
+Under \textup{(H1)}, Theorem~\textup{\ref{thm:uncapped}} applies for $\rho\in[-1,1]$ to a Heston variance with $\kappa,\theta>0$ and integrable $A_0\ge0$, with or without the Feller condition, and to the positive lognormal SABR volatility factor. It also applies to finite-factor Bergomi and rough Bergomi variances with a positive, integrable, c\`adl\`ag forward-variance curve.
+\end{corollary}
+\begin{proof}
+For the Heston variance, $\EE[A_t]=\theta+(\EE[A_0]-\theta)e^{-\kappa t}$. If the volatility of variance is positive, the noncentral chi-squared transition law has strictly positive degrees of freedom, so it has no atom at zero at any deterministic $t>0$~\cite{CoxIR1985}. For zero volatility of variance, the mean-reversion equation makes $A_t$ strictly positive for $t>0$. For SABR, if $d\alpha_t=\zeta\alpha_t\,dB_t$ and $\alpha_0>0$ is deterministic, then $A_t=\alpha_t^2$ has mean $\alpha_0^2 e^{\zeta^2t}$. The Bergomi variances are the product of the forward-variance curve and a mean-one exponential of a centered Gaussian process with its variance correction. These factors admit the stated scenario representation. With several Brownian factors, the component correlated with the price can be represented by an appropriate normalized Brownian combination.
+\end{proof}
+
+\paragraph{When is the calibrated model unique?} Rubtsov~\cite[Theorem~2.3]{Rubtsov2026a} proves uniqueness for a regular nondegenerate diffusion factor, a sub-Gaussian joint start and a bound $27/4$ on the ratio of the volatility multiplier at any fixed time. In our notation $\sqrt r\le 27/4$ is sufficient for that range assumption. Rubtsov~\cite[Theorem~2.4]{Rubtsov2026b} obtains uniqueness at arbitrary ratios under stronger coefficient and regular-start conditions, including H\"older continuity of the initial conditional variance law. Theorem~5.1 of~\cite{Portier2026} treats smooth bounded factors with non-extreme correlation and either a regular random start or convergence of the variance multiplier with its spatial derivatives to a spatial constant at time zero. These results have additional hypotheses and are not used in our proofs. Theorem~\ref{thm:main}(ii) applies without uniqueness.
+
+\subsection{Comparison with the literature}\label{ssec:literature}
+
+Table~\ref{tab:literature} compares the results on the particle method. The last column describes the limits that are taken. Friz, Jourdain, Wagenhofer and Zhou~\cite[Theorems~5.4 and~7.2]{FrizJWZ2025} give weak-error bounds for smooth terminal tests in the driftless formulation. Their bounds give a sufficient regime with exponentially large particle counts as $h\to0$. The target of those estimates is the terminal law of the local-volatility diffusion.
+
+\begin{table}[t]
+\centering\small
+\caption{Convergence results for particle methods for the calibrated model~\eqref{eq:model}.}
+\label{tab:literature}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & Volatility & Initial price & Limits\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Previous particle convergence results}}\\[2pt]
+Djete~\cite{Djete2026} & one diffusion factor, $|\rho|<1$ & random, with a density & $N\to+\infty$ at fixed smoothing, then compactness as smoothing vanishes. The LSV application retains a positive quotient regularization.\\[3pt]
+Mustapha~\cite{Mustapha2024} & constant in time, finitely many values in a small range & random, regular and small & bandwidth $\to0$ slowly with $N$; regularization of the quotient fixed; continuous time\\[3pt]
+Reisinger, Tsianni~\cite{ReisingerTsianni2023,ReisingerTsianni2025} & one diffusion factor, bounded or of Heston type & known or random & rates in $N$ and $h$; regularization or bandwidth fixed\\[3pt]
+Bayer et al.~\cite{BayerBBS2024} & one diffusion factor & known or random & $N\to+\infty$; regularization fixed\\[3pt]
+Friz et al.~\cite{FrizJWZ2025} & bounded above and below, $|\rho|<1$ & known & smooth terminal tests; half-step and kernel bounds with distinct regularization terms\\
+\midrule
+\multicolumn{4}{@{}l}{\us}\\[2pt]
+Theorem~\ref{thm:main} & any c\`adl\`ag adapted process with caps, $\rho\in[-1,1]$ & known & joint particle, time and bandwidth limits in~\eqref{eq:regime}; exponent condition~\eqref{eq:C}; no rate\\[3pt]
+Theorem~\ref{thm:uncapped} & positive a.e., time-integrable variance & known & capped particle limit first, then variance bounds removed\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Friz and Reisinger~\cite[Theorem~2.2]{FrizReisinger2026} prove subsequential convergence of the joint process and the leverage denominator for a continuous-time Markov chain scheme with one bounded volatility multiplier and $|\rho|<1$. Beiglb\"ock, Hasenbichler, Pammer and Tissot-Daguette~\cite[Theorem~A.1]{BeiglbockHPT2026} obtain strong convergence of their transport construction to a smooth target with an autonomous factor and a regular start. The algorithms of~\cite{Portier2026,Portier2026b} evolve conditional price distributions for prescribed variance scenarios. The first treats $|\rho|\le0.98$ and the second extends the correlation range to $[-1,1]$. Other approaches to weak existence include~\cite{AbergelTachet2010,JourdainZhou2020,LackerSZ2020,Djete2026,Dufetelle2026,Liu2026}. Liu uses compensated compactness and control near zero to identify conditional means for specific factor families. For numerical implementations, see the Heston bin estimator of~\cite{VanDerStoep2014}, conditional Monte Carlo in~\cite{Muguruza2019}, and joint time-state regression in~\cite{BayerIterations2026}. The result here controls the conditional mean of the interacting Euler particles themselves in a joint limit, using the matched deposition and interpolation weights and, when needed, the market-density correction.
+
+\subsection{Idea of the proof}\label{ssec:idea}
+
+The densities $a_k/\eps$ and $b_k/\eps$ are bounded in $L^{1+\lambda}$, but nothing prevents a priori that they oscillate from one node to the next as $N\to+\infty$. Then, the limits of the quotients $a_k/b_k$ would not be the quotients of the limits. We exclude the oscillations by an energy argument.
+
+Divide the paths into classes according to the value of $A$ at the beginning of a short window. Let $Q_j$ be the distribution of the prices of the class $j$, and let $\mathcal V_j$ be its flux, that is, the distribution weighted by the local variances $A^iL_n(X^i)$. In the absence of noise, $\partial_tQ_j=\frac12(\partial_{xx}+\partial_x)\mathcal V_j$. Three facts give the result.
+\begin{enumerate}
+\item The cumulative distribution functions $F_j$ of $Q_j$ converge uniformly, because they are monotone and their limits are continuous. The time derivative of a localized energy $\int\psi F_jF_l\,dx$ contains the product $\mathcal V_jQ_l+\mathcal V_lQ_j$. Hence this product converges to the product of the limits, although $\mathcal V_j$ and $Q_l$ converge only weakly. This is a form of the div--curl lemma of Murat and Tartar~\cite{Murat1978,Tartar1979}.
+\item Within a node, $\mathcal V_j$ is close to $y_jJ_kQ_j$, where $y_j$ is the value of $A$ in the class and $J_k$ is the same for all classes. If the densities oscillate, then a suitable combination of the products $\mathcal V_jQ_l$ is larger than the combination of the products of the limits. This is Lemma~\ref{lem:rigidity}, the algebraic core of the paper. It needs the condition~\eqref{eq:C}.
+\item The two facts are compatible only if there are no oscillations. Hence $a_k/\eps$ and $b_k/\eps$ converge in measure. The first limit solves a monotone equation whose only solution is $p$.
+\end{enumerate}
+The condition $R_N^{1-\lambda}h/\eps^2\to0$ makes the maximal conditional variance of a time step small relative to the squared grid spacing. Figure~\ref{fig:map} shows how the statements depend on each other.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=7mm and 6mm,every node/.style={font=\small},
+ st/.style={draw=black!55,rounded corners=2pt,align=center,inner sep=4pt,text width=3.55cm,fill=white},
+ main/.style={st,draw=oursc,very thick,fill=oursc!6},
+ ar/.style={-{Stealth[length=2mm]},black!70}]
+\node[st] (flux) {Lemma~\ref{lem:flux}\\bounded total flux};
+\node[st,right=of flux] (step) {Lemma~\ref{lem:step}\\one time step};
+\node[st,right=of step] (energy) {Lemma~\ref{lem:energy}\\energy identity};
+\node[st,below=of flux] (moment) {Lemma~\ref{lem:moment}\\bound in $L^{1+\lambda}$};
+\node[st,below=of step] (edges) {Lemma~\ref{lem:edges}\\edges of the nodes};
+\node[st,below=of energy] (lower) {Lemma~\ref{lem:lower}\\lower bound of products};
+\node[st,below=of edges] (relations) {Proposition~\ref{prop:relations}\\relations between the limits};
+\node[st,left=of relations] (pde) {Lemma~\ref{lem:pde}\\unique density};
+\node[st,right=of relations] (rig) {Lemma~\ref{lem:rigidity}\\no oscillation};
+\node[st,below=of relations] (strong) {Proposition~\ref{prop:strong}\\convergence of the leverage};
+\node[st,left=of strong] (ui) {Lemma~\ref{lem:ui}\\local variances};
+\node[main,below=of strong] (main) {Theorem~\ref{thm:main}};
+\node[st,left=of main] (ident) {Proposition~\ref{prop:ident}\\limits are calibrated};
+\node[main,right=of main] (unc) {Theorem~\ref{thm:uncapped}};
+\draw[ar] (flux)--(step); \draw[ar] (flux)--(moment); \draw[ar] (step)--(moment.north east); \draw[ar] (energy.south west)--(moment.north east);
+\draw[ar] (moment)--(edges); \draw[ar] (edges)--(lower); \draw[ar] (step.south east)--(lower.north west);
+\draw[ar] (lower)--(relations.north east); \draw[ar] (energy.south) to[out=-95,in=85] (relations.north east);
+\draw[ar] (moment.south east)--(relations.north west);
+\draw[ar] (relations)--(strong); \draw[ar] (pde)--(strong.north west); \draw[ar] (rig)--(strong.north east);
+\draw[ar] (strong)--(main); \draw[ar] (strong)--(ui); \draw[ar] (ui)--(ident); \draw[ar] (strong.south west)--(ident.north east); \draw[ar] (ident)--(main);
+\draw[ar] (main)--(unc); \draw[ar] (ident.south) to[out=-18,in=-162] (unc.south);
+\draw[ar] ([yshift=1.5mm]energy.east) -- ++(6mm,0) |- (unc.east);
+\end{tikzpicture}
+\caption{Structure of the proofs. Each arrow points from a statement to a step or a result whose proof uses it.}
+\label{fig:map}
+\end{figure}
+
+\paragraph{Organization.} Section~\ref{sec:setting} gives the precise setting. Section~\ref{sec:rigidity} proves the algebraic inequality and Proposition~\ref{prop:C}. Section~\ref{sec:estimates} contains the estimates that are uniform in $N$. Sections~\ref{sec:limit} and~\ref{sec:ident} pass to the limit and prove Theorem~\ref{thm:main}. Section~\ref{sec:uncapped} proves Theorem~\ref{thm:uncapped}. Section~\ref{sec:numerics} contains the numerical study, and Section~\ref{sec:open} lists open questions.
+
+\section{Setting}\label{sec:setting}
+
+\paragraph{Market.} Under (H1), the local volatility model $dX_t=\sigma(t,X_t)\,dW_t-\frac12\sigma^2(t,X_t)\,dt$ with $X_0=x_0$ has a unique law. For $t>0$, the variable $X_t$ has a density $p(t,\cdot)$, the function $p$ is continuous and positive on $\ocinterval0T\times\R$, and there is a constant $C$ such that
+\begin{equation}\label{eq:gauss}
+p(t,x)\le\frac C{\sqrt t}\,\exp\Bigl(-\frac{(x-x_0)^2}{C\,t}\Bigr)\qquad(0<t\le T,\ x\in\R),
+\end{equation}
+see~\cite[Chapters~1 and~2]{Friedman1964}. In the sense of distributions, $\partial_tp=\frac12(\partial_{xx}+\partial_x)(\sigma^2p)$, and $p(t,x)\,dx\to\delta_{x_0}$ weakly as $t\to0$. The market price of the call with maturity $t$ and strike $K$ is $\int(e^x-K)^+p(t,x)\,dx$.
+
+\paragraph{Scenario.} A volatility scenario is a random element $\omega$ of a Polish space $\mathcal E$ with a filtration $(\cG_t)_{0\le t\le T}$ that satisfies the usual conditions. It carries two independent $(\cG_t)$-Brownian motions $B$ and $B^\perp$, and $A$ is a $(\cG_t)$-adapted c\`adl\`ag process, that is, a functional $A_t=A_t(\omega)$. We set
+\[
+W_t\defeq\rho B_t+\sqrt{1-\rho^2}\,B^\perp_t .
+\]
+In the applications, $A$ depends on $B$ and on other factors, but not on $B^\perp$. This is the meaning of the correlation $\rho$. It is not used in the proofs.
+
+\begin{definition}\label{def:calibrated}
+A \emph{calibrated model} is a filtered probability space with a filtration $(\cF_t)$, a random element $\omega$ with the law of the scenario such that $\cG_t\subset\cF_t$, and a continuous adapted process $X$ with $X_0=x_0$, such that
+\begin{enumerate}
+\item[\textup{(a)}] for every $t$ and every bounded measurable $\Psi$, $\EE[\Psi(\omega)\mid\cF_t]=\EE[\Psi(\omega)\mid\cG_t]$;
+\item[\textup{(b)}] the equation~\eqref{eq:model} holds, where $V$ is a Borel measurable function on $\ocinterval0T\times\R$ such that $V(t,X_t)=\EE\!\left[A_t\mid X_t\right]$ for almost every $t$.
+\end{enumerate}
+\end{definition}
+
+We say that the calibrated model is \emph{unique in law} if the law of $(X,\omega)$ is the same for all calibrated models. Condition (a) says that the price does not anticipate the volatility. In particular, $W$ is an $(\cF_t)$-Brownian motion. In a calibrated model, $\EE[\sigma^2(t,X_t)A_t/V(t,X_t)\mid X_t]=\sigma^2(t,X_t)$ for almost every $t$. This identity implies integrability of the drift and quadratic variation even without caps. It\^o's formula gives the market Fokker--Planck equation for the weakly continuous marginal flow. The superposition principle~\cite[Theorem~2.5]{Trevisan2016} identifies any probability solution of this equation with the time marginals of a solution of the market martingale problem. Its bounded, continuous coefficients and uniform ellipticity give uniqueness in law~\cite[Chapter~7]{StroockVaradhan1979}. Thus the marginals are $p(t,\cdot)\,dx$ for every $t>0$.
+
+\paragraph{Particles.} Let $\omega^1,\omega^2,\dots$ be independent copies of the scenario, with $A^i=A(\omega^i)$, $B^i$, $B^{\perp,i}$ and $W^i$. The paths follow~\eqref{eq:abP}--\eqref{eq:euler} from $X^i_0=x_0$. We take $h=T/n_T$ with an integer $n_T$, and we define the paths between the dates of the grid by
+\begin{equation}\label{eq:interp}
+X^i_t=x_0+\int_0^t\sqrt{c^i_s}\,dW^i_s-\frac12\int_0^tc^i_s\,ds,\qquad c^i_s\defeq A^i_{t_n}L_n(X^i_{t_n})\ \text{ for }s\in\cointerval{t_n}{t_{n+1}} .
+\end{equation}
+Let $\cF^N_t$ be the $\sigma$-algebra generated by the sets of $\cG_t$ for all the scenarios $\omega^1,\dots,\omega^N$. The paths are $(\cF^N_t)$-adapted, and the law of $(X^i,\omega^i)_{i\le N}$ is invariant under permutations of the indices. We write $t_n(t)$ for the last date of the grid with $t_n\le t$. At the endpoint $T$ we use left limits for the step coefficients when needed. Let $m^N$ be the empirical measure of the pairs $(X^i,\omega^i)$ on $C([0,T])\times\mathcal E$.
+
+For $(t,x)$ with $t\in\cointerval{t_n}{t_{n+1}}$ and $x\in\cointerval{k\eps}{(k+1)\eps}$, we write
+\[
+\bar s^N(t,x)=\frac{a_k}\eps,\qquad\bar b^N(t,x)=\frac{b_k}\eps,\qquad J^N(t,x)=J_k,\qquad V^N(t,x)=\frac1{J_k},
+\]
+where the quantities at the right are computed at the time $t_n$. Here $\bar s^N$ is the empirical density, and $V^N$ is the estimate of $V$ in Theorem~\ref{thm:main}. At the nodes with $a_k=0$, we set $J_k=0$ and $V^N=\ap$, and this convention plays no role. Convergence \emph{locally in measure} means convergence in measure on each compact subset of $\ocinterval0T\times\R$. It is the convergence for a distance on the space of measurable functions.
+
+The letter $C$ denotes constants that may change from line to line and depend only on $T$, the bounds and the H\"older constants of $\sigma$, $\am$, $\ap$, $\varphi$ and $\lambda$. A sequence of random variables $o_\PP(1)$ converges to $0$ in probability. We always assume $h\le1$, $\eps\le1$ and $R_N\ge1$.
+
+\section{An inequality that excludes oscillations}\label{sec:rigidity}
+
+In this section, $0<\am\le\ap$, $r=\ap/\am$, and $\lambda\in\ocinterval01$ satisfies~\eqref{eq:C}. Let $y_1,\dots,y_m\in[\am,\ap]$ and let $Y$ be the diagonal matrix with the entries $y_j$. Let $\mathcal S_Y$ be the set of the symmetric $m\times m$ matrices $G$ with nonnegative entries such that
+\[
+x^\T YGx\ge0\qquad\text{for every }x\in\R^m .
+\]
+The matrix $YG$ is not symmetric in general.
+
+Let $Q=(Q_1,\dots,Q_m)$ be a random vector with nonnegative components. In the application, its components are the densities of the paths of the $m$ classes near a given point, and its law describes their oscillations. Let $p>0$ and
+\[
+s\defeq\sum_jQ_j,\qquad b\defeq\sum_jy_jQ_j,\qquad n\defeq p^{1-\lambda}s^\lambda .
+\]
+
+\begin{mainresult}
+\begin{lemma}[No oscillation]\label{lem:rigidity}
+Suppose that $\EE[s^{1+\lambda}]<+\infty$ and $\PP(s>0)>0$. Let $v_1,\dots,v_m\ge0$ be numbers such that
+\begin{equation}\label{eq:vhyp}
+\sum_jv_j=\EE[n]\qquad\text{and}\qquad v_j>0\ \text{ whenever }\ \PP(Q_j>0)>0 .
+\end{equation}
+Let $\theta\ge0$, and suppose that for every $G\in\mathcal S_Y$,
+\begin{equation}\label{eq:ineq}
+\EE\Bigl[\ind_{\{s>0\}}\,\frac nb\;Q^\T YGQ\Bigr]\le(1+\theta)\sum_{j,l}G_{jl}\,v_j\,\EE[Q_l] .
+\end{equation}
+Then there are $s_0>0$ and $g_0\in[1/\ap,1/\am]$ such that, for every $\eta>0$,
+\[
+\PP\Bigl(\Big|\frac s{s_0}-1\Big|>\eta\ \text{ or }\ \Big|\frac s{g_0b}-1\Big|>\eta\Bigr)\le C_\eta\,\theta\qquad\text{if }\theta\le\theta_0,
+\]
+where the event contains $\{s=0\}$, and where $C_\eta$ and $\theta_0>0$ depend only on $r$, $\lambda$ and $\eta$.
+\end{lemma}
+\end{mainresult}
+
+For $\theta=0$, the lemma says that $s$ and $b$ are constant. If $Q$ is constant, $v_j=(n/b)\,y_jQ_j$ and $\theta=0$, then~\eqref{eq:ineq} is an equality.
+
+\begin{proof}
+\textit{Step 1: choice of $G$.} Let $f=\EE[n]>0$ and $u_j=v_j/f$, so that $\sum_ju_j=1$. Let $\mathcal J=\{j:u_j>0\}$. By~\eqref{eq:vhyp}, $Q_j=0$ almost surely for $j\notin\mathcal J$. Set
+\[
+g_0\defeq\sum_{j\in\mathcal J}\frac{u_j}{y_j},\qquad\zeta_j\defeq\frac1{g_0y_j},\qquad z_1\defeq\min_{j\in\mathcal J}\zeta_j,\qquad\chi\defeq\sum_{j\in\mathcal J}u_j(\zeta_j-1)^2,\qquad\beta\defeq\sqrt{\lambda/z_1}.
+\]
+Then $\sum_ju_j\zeta_j=1$, so $z_1\le1$, and $\zeta_j\le rz_1$ for every $j\in\mathcal J$, so $rz_1\ge1$. The mean of $(\zeta_j-z_1)(rz_1-\zeta_j)\ge0$ for the weights $u_j$ gives $\chi\le(1-z_1)(rz_1-1)$. Condition~\eqref{eq:C} with $w=\sqrt{z_1}$ therefore yields
+\begin{equation}\label{eq:chi}
+\lambda\chi<4z_1+4\sqrt{\lambda z_1}=4(1+\beta)z_1 .
+\end{equation}
+Since $\beta^2=\lambda/z_1$, this is equivalent to $\beta^2\chi<4(1+\beta)$. We take
+\[
+G_{jl}\defeq g_0\,\frac{y_j}{u_j}\,\ind_{\{j=l\}}+\beta\quad\text{for }j,l\in\mathcal J,\qquad G_{jl}\defeq0\quad\text{otherwise.}
+\]
+Its entries are nonnegative. To show that $G\in\mathcal S_Y$, let $x\in\R^m$ and $H_j=y_jx_j/u_j$ for $j\in\mathcal J$. We write $\EE_u$ for the mean with the weights $u_j$. Then $\sum_{\mathcal J}y_jx_j=\EE_u[H]$ and $\sum_{\mathcal J}x_j=g_0\EE_u[\zeta H]$, so that
+\[
+x^\T YGx=g_0\,\Bigl(\EE_u[H^2]+\beta\,\EE_u[H]\,\EE_u[\zeta H]\Bigr).
+\]
+Let $e=\EE_u[H]$ and $d=\EE_u[\zeta H]-e=\EE_u[(\zeta-1)(H-e)]$. By the Cauchy--Schwarz inequality, $d^2\le\chi\,(\EE_u[H^2]-e^2)$. If $\chi=0$, then $d=0$ and the bracket is at least $(1+\beta)e^2\ge0$. If $\chi>0$, the bracket is at least $(1+\beta)e^2+\beta ed+d^2/\chi$, which is nonnegative because $\beta^2\le4(1+\beta)/\chi$. Hence $G\in\mathcal S_Y$.
+
+\textit{Step 2: a scalar inequality.} On $\{s>0\}$, let $e_j=y_jQ_j/b$, so that $\sum_{\mathcal J}e_j=1$, and let
+\[
+z\defeq\frac s{g_0b}=\sum_{j\in\mathcal J}\zeta_je_j\in[z_1,rz_1].
+\]
+Then $z-1=\sum_{\mathcal J}(\zeta_j-1)(e_j-u_j)$. Let $\chi'=\max(\chi,1/r)$. By the Cauchy--Schwarz inequality,
+\[
+\sum_{j\in\mathcal J}\frac{e_j^2}{u_j}=1+\sum_{j\in\mathcal J}\frac{(e_j-u_j)^2}{u_j}\ge1+k,\qquad k\defeq\frac{(z-1)^2}{\chi'} .
+\]
+With $\nu\defeq n/f$, the left side of~\eqref{eq:ineq} is therefore
+\[
+\EE\Bigl[\ind_{\{s>0\}}\frac nb\Bigl(g_0\sum_{j\in\mathcal J}\frac{(y_jQ_j)^2}{u_j}+\beta bs\Bigr)\Bigr]\ge f\,\EE\bigl[\nu\,g_0b\,(1+k)+\beta\nu s\bigr],
+\]
+and its right side is $(1+\theta)f\,\EE[g_0b+\beta s]$. Moreover, $g_0b=s/z\le rs$. Hence
+\begin{equation}\label{eq:scalar}
+\EE\Bigl[\frac sz\bigl(\nu(1+k)-1\bigr)+\beta s(\nu-1)\Bigr]\le\theta\,(r+\beta)\,\EE[s].
+\end{equation}
+Let $s_0>0$ be the number with $p^{1-\lambda}s_0^\lambda=f$, and let $x=s/s_0$. Then $\nu=x^\lambda$ and $\EE[x^\lambda]=1$. We subtract $s_0(1+\beta)\EE[\nu-1]=0$ from the left side of~\eqref{eq:scalar} and divide by $s_0$. This gives
+\begin{equation}\label{eq:ED}
+\EE[D(x,z)]\le\theta\,(r+\beta)\,\EE[x],\qquad D(x,z)\defeq\frac xz\bigl(x^\lambda(1+k)-1\bigr)+\beta x(x^\lambda-1)-(1+\beta)(x^\lambda-1).
+\end{equation}
+For $x=0$, we have $D=1+\beta$, whatever the value of $z$.
+
+\textit{Step 3: $D$ is positive except at $(1,1)$.} A direct computation gives
+\begin{equation}\label{eq:zD}
+zD(x,z)=(x^\lambda-1)(1+\beta z)(x-z')+k\,x^{1+\lambda},\qquad z'\defeq\frac{(1+\beta)z}{1+\beta z},\qquad1-z'=\frac{1-z}{1+\beta z}.
+\end{equation}
+The number $z'$ lies between $1$ and $z$. If $z=1$, then $z'=1$, $k=0$, and $D=(1+\beta)(x^\lambda-1)(x-1)$, which is positive for $x\ne1$. Let $z\ne1$. The first term of~\eqref{eq:zD} is nonnegative unless $x$ lies strictly between $1$ and $z'$, and the second term is positive for $x>0$.
+
+Let $z<1$ and $z'<x<1$. Since $\lambda\le1$, $x^{-\lambda}-1\le\lambda(x^{-1}-1)$. Moreover, $(x-z')(1-x)/x^2\le(1-z')^2/(4z')$, as one sees by maximizing the left side over $1/x$. Hence
+\[
+\frac{(1-x^\lambda)(1+\beta z)(x-z')}{x^{1+\lambda}}\le\frac{\lambda(1+\beta z)(1-z')^2}{4z'}=\frac{\lambda(1-z)^2}{4(1+\beta)z}<\frac{(1-z)^2}{\chi'}=k .
+\]
+The last inequality follows from $\lambda\chi'<4(1+\beta)z_1\le4(1+\beta)z$. This is~\eqref{eq:chi} if $\chi'=\chi$, and it holds for $\chi'=1/r$ because $\lambda\le1$ and $z_1\ge1/r$.
+
+Let $z>1$ and $1<x<z'$. Then $1-x^{-\lambda}\le\lambda\log x\le\lambda(x-1)$ and $(z'-x)(x-1)/x\le(\sqrt{z'}-1)^2\le\frac14(z'-1)^2$. Hence
+\[
+\frac{(x^\lambda-1)(1+\beta z)(z'-x)}{x^{1+\lambda}}\le\frac{\lambda(1+\beta z)(z'-1)^2}4=\frac{\lambda(z-1)^2}{4(1+\beta z)}<k,
+\]
+because $\lambda\chi'<4(1+\beta)z_1\le4(1+\beta)\le4(1+\beta z)$. In all cases, $D>0$.
+
+\textit{Step 4: quantitative form.} The parameters $(z_1,\chi')$ belong to a compact set on which the strict inequality $\lambda\chi'<4(1+\beta)z_1$ holds. Indeed, \eqref{eq:C} is a strict inequality between continuous functions on a compact interval, so that $\lambda\chi'\le(1-c)\,4(1+\beta)z_1$ with $c>0$ depending only on $r$ and $\lambda$. The function $D$ is continuous in $x\ge0$, $z\in[z_1,rz_1]$ and the parameters. At $x=1+\xi$ and $z=1+\xi'$, \eqref{eq:zD} gives
+\[
+zD=\lambda\xi\bigl((1+\beta)\xi-\xi'\bigr)+\frac{\xi'^2}{\chi'}+O\bigl(|\xi|^3+|\xi'|^3\bigr),
+\]
+and this quadratic form is positive definite because $\lambda\chi'<4(1+\beta)$. Finally, $zD/x^{1+\lambda}\to1+\beta z+k$ as $x\to+\infty$, uniformly in the other variables. By compactness, there is $c>0$, depending only on $r$ and $\lambda$, such that
+\[
+D(x,z)\ge c\,\min\bigl(1,(x-1)^2+(z-1)^2\bigr)\qquad\text{and}\qquad D(x,z)\ge c\,x\ \text{ for }x\ge2 .
+\]
+Hence $\EE[x]\le2+\EE[D]/c$. With~\eqref{eq:ED} and $\beta\le\sqrt r$, this gives $\EE[D]\le C\theta$ for $\theta\le\theta_0$. Markov's inequality ends the proof.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\textup{\ref{prop:C}}]
+(a) For $\lambda=1$, we divide~\eqref{eq:C} by $1+w$ and obtain $(1-w)(rw^2-1)<4w$. This always holds for $w=1$. For $w<1$, it reads
+\[
+r<\frac{1+3w}{w^2(1-w)} .
+\]
+The derivative of the logarithm of the right side is $\frac3{1+3w}-\frac2w+\frac1{1-w}$. It has the sign of $6w^2-2$, so the minimum over $\oointerval01$ is at $w=1/\sqrt3$, where the value is
+\[
+\frac{3(1+\sqrt3)}{1-1/\sqrt3}=\frac{3\sqrt3\,(1+\sqrt3)^2}{2}=9+6\sqrt3 .
+\]
+The point $1/\sqrt3$ belongs to $[r^{-1/2},1]$ if $r\ge3$. Hence~\eqref{eq:C} holds if $r<9+6\sqrt3$ and fails if $r\ge9+6\sqrt3$.
+
+(b) For $w>0$, $(1-w^2)(rw^2-1)=w^2\bigl(r+1-rw^2-w^{-2}\bigr)\le w^2(\sqrt r-1)^2$, because $rw^2+w^{-2}\ge2\sqrt r$. If $\lambda(\sqrt r-1)^2\le4$, then the left side of~\eqref{eq:C} is at most $4w^2$, which is less than the right side.
+\end{proof}
+
+\section{Estimates that are uniform in the number of paths}\label{sec:estimates}
+
+\subsection{Flux and time step}
+
+\begin{lemma}[Total flux]\label{lem:flux}
+For every time step, $J_kb_k\le P_k+a_k$ for every $k$, and $\sum_kJ_kb_k\le2$. Moreover, $J_k\le R_N^{1-\lambda}/\am$, and
+\begin{equation}\label{eq:flux}
+\frac1N\sum_{i=1}^Nc^i_t\le C,\qquad c^i_t\le C_N\defeq C\,R_N^{1-\lambda}\qquad(0\le t\le T,\ i\le N).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We have $J_kb_k=\min(P_k/a_k,R_N)^{1-\lambda}a_k\le P_k^{1-\lambda}a_k^\lambda\le P_k+a_k$, and $\sum_kP_k=\sum_ka_k=1$. Since $b_k\ge\am a_k$, the bound on $J_k$ follows. By~\eqref{eq:L}, $\frac1N\sum_iA^i_{t_n}L_n(X^i_{t_n})\le C\sum_kJ_kb_k\le2C$, and $L_n\le C\sup_kJ_k$.
+\end{proof}
+
+In particular, $\frac1N\sum_i\EE[|X^i_t-x_0|]\le C$ for every $t$, and $\frac1N\sum_i\EE[|X^i_t-X^i_s|]\le C|t-s|^{1/2}$ for $|t-s|\le1$.
+
+We now fix a second scale. With $d_N=\max(N^{-1},\sqrt{C_Nh})$, take $\delta=\sqrt{\eps d_N}$. Then $d_N/\eps\to0$ and
+\begin{equation}\label{eq:delta}
+\frac\delta\eps\to0,\qquad N\delta\to+\infty,\qquad\frac{C_Nh}{\delta^2}\to0 .
+\end{equation}
+Let $\kappa(x)=\frac1{\pi\cosh x}$, $\kappa_\delta(x)=\delta^{-1}\kappa(x/\delta)$, and $H_\delta(x)=\int_{-\infty}^x\kappa_\delta$. Then $\kappa$ is a smooth probability density with $|\kappa'|\le\kappa$. Hence
+\begin{equation}\label{eq:harnack}
+\kappa_\delta(x+u)\ge e^{-|u|/\delta}\,\kappa_\delta(x)\qquad(x,u\in\R).
+\end{equation}
+
+\begin{lemma}[One time step]\label{lem:step}
+Let $t\in[t_n,t_{n+1}]$. For all $i,l\le N$ and $x\in\R$,
+\[
+\EE\bigl[\kappa_\delta(x-X^i_t)\,\kappa_\delta(x-X^l_t)\,\big|\,\cF^N_{t_n}\bigr]\ge(1-\eta_N)\,\kappa_\delta(x-X^i_{t_n})\,\kappa_\delta(x-X^l_{t_n}),\qquad\eta_N\defeq\frac{C\sqrt{C_Nh}}\delta\to0 .
+\]
+\end{lemma}
+\begin{proof}
+Let $\Delta^i=X^i_t-X^i_{t_n}$. By~\eqref{eq:harnack}, the product on the left is at least $e^{-(|\Delta^i|+|\Delta^l|)/\delta}$ times the product on the right, and $e^{-u}\ge1-u$. Since $c^i\le C_N$ is constant in the time step, $\EE[|\Delta^i|\mid\cF^N_{t_n}]\le\sqrt{C_Nh}+C_Nh\le2\sqrt{C_Nh}$ as soon as $C_Nh\le1$.
+\end{proof}
+
+\subsection{The energy identity}
+
+Let $0\le s<s'\le T$, where $s$ is a date of the time grid, and let $\xi_j^i\in\{0,1\}$ be $\cF^N_s$-measurable variables. For $t\in[s,s']$, let
+\[
+Q_j(t)=\frac1N\sum_i\xi^i_j\,\delta_{X^i_t},\qquad \mathcal V_j(t)=\frac1N\sum_i\xi^i_j\,c^i_t\,\delta_{X^i_t},
+\]
+where $\delta_x$ is the Dirac measure at $x$, and let
+\[
+\widehat Q_j=\kappa_\delta*Q_j,\qquad\widehat{\mathcal V}_j=\kappa_\delta*\mathcal V_j,\qquad F_j(t,x)=\frac1N\sum_i\xi^i_jH_\delta(x-X^i_t)=\int_{-\infty}^x\widehat Q_j(t,y)\,dy .
+\]
+
+\begin{lemma}[Energy identity]\label{lem:energy}
+Let $\psi$ be a smooth function with a compact support in $\oointerval s{s'}\times\R$. For all $j,l$,
+\begin{equation}\label{eq:energy}
+\int_s^{s'}\!\!\int\psi\,\bigl(\widehat{\mathcal V}_j\widehat Q_l+\widehat{\mathcal V}_l\widehat Q_j\bigr)\,dx\,dt=\int_s^{s'}\!\!\int\Bigl(2\,\partial_t\psi\,F_jF_l+(\psi-\partial_x\psi)\bigl(F_j\widehat{\mathcal V}_l+F_l\widehat{\mathcal V}_j\bigr)\Bigr)dx\,dt+\mathcal R^N,
+\end{equation}
+where $\EE[(\mathcal R^N)^2]\le C_\psi\bigl(\frac1N+\frac1{(N\delta)^2}\bigr)$. Moreover, if all $\xi_1^i=1$, $Q=Q_1$ and $\mathcal V=\mathcal V_1$, then
+\begin{equation}\label{eq:energybound}
+\EE\Bigl[\int_0^T\!\!\int\frac{1}{\cosh x}\,\widehat{\mathcal V}\widehat Q\,dx\,dt\Bigr]\le C\bigl(1+(N\delta)^{-1}\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $H_\delta'=\kappa_\delta$ and $H_\delta''=\kappa_\delta'$, It\^o's formula gives, for every $x$,
+\[
+dF_j(t,x)=\frac12\bigl(\widehat{\mathcal V}_j+\partial_x\widehat{\mathcal V}_j\bigr)dt-\frac1N\sum_i\xi^i_j\,\kappa_\delta(x-X^i_t)\sqrt{c^i_t}\,dW^i_t .
+\]
+Hence $d(F_jF_l)=F_j\,dF_l+F_l\,dF_j+\frac1{N^2}\sum_i\xi^i_j\xi^i_l\,c^i_t\,\kappa_\delta^2(x-X^i_t)\,dt$. We multiply by $2\psi$, integrate, and use
+\[
+\int\psi F_j\,\partial_x\widehat{\mathcal V}_l\,dx=-\int\psi\,\widehat Q_j\widehat{\mathcal V}_l\,dx-\int\partial_x\psi\,F_j\widehat{\mathcal V}_l\,dx .
+\]
+This is~\eqref{eq:energy}, where $\mathcal R^N$ is the sum of a stochastic integral and of the last term. By~\eqref{eq:flux} and $\int\kappa_\delta^2\le1/\delta$, the last term is at most $C_\psi/(N\delta)$. Since $0\le F_j\le1$ and $\int\kappa_\delta=1$, the bracket of the stochastic integral is at most $\frac{C_\psi}{N^2}\sum_i\int_0^Tc^i_t\,dt\le C_\psi/N$. For~\eqref{eq:energybound}, we use the same computation with $j=l=1$, $s=0$, $s'=T$ and $\psi(t,x)=1/\cosh x$. The boundary terms at $t=0$ and $t=T$ are bounded, $|\partial_x\psi|\le\psi\le1$, and $\int\widehat{\mathcal V}\,dx\le C$. The bracket correction is bounded by $C/(N\delta)$ and the stochastic integral has zero expectation.
+\end{proof}
+
+\subsection{Density of the paths}
+
+\begin{lemma}[Bound in $L^{1+\lambda}$]\label{lem:moment}
+Let $Q^{(k)}=\frac1N\sum_i\varphi_k(X^i_{t_n})\delta_{X^i_{t_n}}$ be the part of the empirical measure at the time $t_n$ which belongs to the node $k$, and let
+\[
+D_k\defeq\int(\kappa_\delta*Q^{(k)})^2dx .
+\]
+Then, with the values of $J_k$, $a_k$ and $D_k$ at the time $t_n$,
+\begin{equation}\label{eq:Dk}
+\EE\Bigl[\sum_nh\sum_k\frac{J_kD_k}{\cosh(k\eps)}\Bigr]\le C,\qquad\EE\Bigl[\sum_nh\sum_k\frac{\eps}{\cosh(k\eps)}\,J_k\Bigl(\frac{a_k}\eps\Bigr)^2\Bigr]\le C .
+\end{equation}
+For every compact $\sK\subset\ocinterval0T\times\R$, there is $C_\sK$ such that, for $N$ large, $\EE\bigl[\int_\sK(\bar s^N)^{1+\lambda}\,dx\,dt\bigr]\le C_\sK$.
+\end{lemma}
+\begin{proof}
+The measures $Q$ and $\mathcal V$ of~\eqref{eq:energybound} at the time $t_n$ satisfy $\mathcal V=\sum_k\mathcal V^{(k)}$ with $\mathcal V^{(k)}\ge c\,J_kQ^{(k)}$, and $Q\ge Q^{(k)}$ for every $k$. Hence $\widehat{\mathcal V}\widehat Q\ge c\sum_kJ_k(\kappa_\delta*Q^{(k)})^2$. By Lemma~\ref{lem:step}, $\EE[(\widehat{\mathcal V}\widehat Q)(t,x)\mid\cF^N_{t_n}]\ge(1-\eta_N)(\widehat{\mathcal V}\widehat Q)(t_n,x)$ for $t\in\cointerval{t_n}{t_{n+1}}$, since $c^i$ is constant in the step. The support of $Q^{(k)}$ is contained in an interval $I_k$ of length $C\eps$ around $k\eps$. For $u,x\ge0$, we have $\kappa_\delta(x+u)\le2e^{-u/\delta}\kappa_\delta(x)$. Hence, for $N$ large, at least one half of the integral $D_k$ comes from the points $x$ at a distance of at most $1$ from $I_k$, where $(\cosh x)^{-1}\ge c\,(\cosh k\eps)^{-1}$. This gives the first bound of~\eqref{eq:Dk}. Let $I'_k$ be the interval $I_k$ enlarged by $\eps$ on both sides. For $N$ large, $\int_{I'_k}\kappa_\delta*Q^{(k)}\ge\frac12a_k$, and the Cauchy--Schwarz inequality gives $D_k\ge ca_k^2/\eps$. This is the second bound.
+
+Since $J_k\ge\min(P_k/a_k,R_N)^{1-\lambda}/\ap$ and $P_k/\eps\to p$ uniformly on $\sK$, where $p$ is bounded and bounded away from $0$, we have
+\begin{equation}\label{eq:Jlow}
+J_k\ge c_\sK\min\bigl(1,(\eps/a_k)^{1-\lambda}\bigr)
+\end{equation}
+at the nodes of $\sK$ for $N$ large. Hence $J_k(a_k/\eps)^2\ge c_\sK(a_k/\eps)^{1+\lambda}$ if $a_k\ge\eps$, and the last claim follows.
+\end{proof}
+
+Let $\varrho=\varrho_N\defeq\sqrt{\eps\delta}$, so that $\varrho/\delta\to+\infty$ and $\varrho/\eps\to0$. Set
+\[
+\varphi_k^-(x)\defeq\inf_{|u|\le\varrho}\varphi_k(x+u),\qquad g^N(x)\defeq1-\sum_k\varphi^-_k(x)\in[0,1].
+\]
+The function $g^N$ is different from $0$ only where the weights $\varphi_k$ vary at the scale $\varrho$, for example near the edges of the bins.
+
+\begin{lemma}[Edges of the nodes]\label{lem:edges}
+Let $Q$ be the empirical measure of all the paths. For every compact $\sK\subset\ocinterval0T\times\R$,
+\[
+\EE\Bigl[\sum_nh\int\ind_\sK(t_n,x)\,g^N(x)\,(\kappa_\delta*Q(t_n))(x)\,dx\Bigr]\longrightarrow0 .
+\]
+\end{lemma}
+\begin{proof}
+We have $g^N(x)=g_{\varrho/\eps}(x/\eps)$ with $g_\eta(y)=1-\sum_k\inf_{|u|\le\eta}\varphi(y+u-k)$. Since $\varphi$ is continuous almost everywhere, $g_\eta\to0$ almost everywhere as $\eta\to0$. By dominated convergence and periodicity, $\gamma_N\defeq\eps^{-1}\sup_k\int_{I'_k}g^N(x)\,dx\to0$. Write $\kappa_\delta*Q=\sum_k\kappa_\delta*Q^{(k)}$. The mass of $\kappa_\delta*Q^{(k)}$ outside $I'_k$ is at most $Ce^{-\eps/\delta}a_k$, and these masses have a sum that tends to $0$. By the Cauchy--Schwarz inequality and $g^N\le1$,
+\[
+\int_{I'_k}g^N\,\kappa_\delta*Q^{(k)}\,dx\le(\gamma_N\eps D_k)^{1/2} .
+\]
+Let $M\ge1$. At the nodes near $\sK$ with $a_k\le M\eps$, \eqref{eq:Jlow} gives $J_k\ge c_{\sK,M}>0$. By the Cauchy--Schwarz inequality and~\eqref{eq:Dk}, the contribution of these nodes has an expectation of at most
+\[
+\gamma_N^{1/2}\,\Bigl(\sum_{n,k}h\eps\Bigr)^{1/2}\Bigl(\EE\Bigl[\sum_{n,k}hD_k\Bigr]\Bigr)^{1/2}\le C_{\sK,M}\,\gamma_N^{1/2}\to0,
+\]
+where the sums are over these nodes. The other nodes contribute at most $\EE\bigl[\sum_{n,k}h\,a_k\ind_{\{a_k>M\eps\}}\bigr]\le C_\sK M^{-\lambda}$ by Lemma~\ref{lem:moment}. We let $N\to+\infty$ and then $M\to+\infty$.
+\end{proof}
+
+\subsection{Lower bound of the products}
+
+We now choose the classes. Let $\theta\in\ocinterval01$ and let $\am=y_1<\dots<y_m\le\ap$ with $y_{j+1}\le(1+\theta)y_j$ and $\ap\le(1+\theta)y_m$. The class of a value $a\in[\am,\ap]$ is the largest $j$ with $y_j\le a$. Let $\tau>0$, let $s\in\tau\Z\cap\cointerval0T$ be the beginning of a window $\cointerval s{s+\tau}$, and let $s^h$ be the first date of the time grid with $s^h\ge s$. We put the path $i$ in the class of $A^i_{s^h}$, and $\xi^i_j$ is the indicator of this class. At a date $t_n\ge s^h$ of the window, the path $i$ is called \emph{unchanged} if $A^i_{t_n}$ is still in the class of $A^i_{s^h}$. For $t\in\cointerval{t_n}{t_{n+1}}$ and $x\in\cointerval{k\eps}{(k+1)\eps}$, let
+\begin{equation}\label{eq:QB}
+Q'_j(t,x)=\frac1{N\eps}\sum_{i\text{ unchanged}}\xi^i_j\,\varphi_k(X^i_{t_n}),\qquad \mathcal B_j(t,x)=\frac1{N\eps}\sum_{i\text{ changed}}\xi^i_j\,\varphi_k(X^i_{t_n}) .
+\end{equation}
+Then $\sum_j(Q'_j+\mathcal B_j)=\bar s^N$. Between $s$ and $s^h$, we set $Q'_j=0$ and $\mathcal B_j=\bar s^N/m$. This time interval is shorter than $h$ and plays no role. With $\mathcal B=\sum_j\mathcal B_j$,
+\begin{equation}\label{eq:bbounds}
+\sum_jy_jQ'_j+\am\mathcal B\le\bar b^N\le(1+\theta)\sum_jy_jQ'_j+\ap\mathcal B .
+\end{equation}
+
+\begin{lemma}[Lower bound]\label{lem:lower}
+On each window there are functions $\widetilde Q_j$, defined by \eqref{eq:tildeQ} independently of $G$ and $\psi$, with the following property. For every $G\in\mathcal S_Y$ and smooth nonnegative $\psi$ of compact support in $\bigl(\oointerval s{s+\tau}\cap\oointerval0T\bigr)\times\R$, these functions satisfy $0\le \widetilde Q_j\le Q'_j$ and $\widetilde Q_j-Q'_j\to0$ in $L^1(\Omega\times\operatorname{supp}\psi)$. Moreover,
+\[
+\int\!\!\int\psi\sum_{j,l}G_{jl}\widehat{\mathcal V}_j\widehat Q_l\,dx\,dt\ge\int\!\!\int\psi\,\sigma^2\,J^N\,\widetilde Q^\T YG\,\widetilde Q\,dx\,dt-o_\PP(1).
+\]
+\end{lemma}
+\begin{proof}
+\textit{Step 1: from $t$ to $t_n$.} Let $\mathcal Y_n=\int_{t_n}^{t_{n+1}}\int\psi\sum G_{jl}\widehat{\mathcal V}_j\widehat Q_l\,dx\,dt\ge0$. By~\eqref{eq:flux} and $\widehat Q_l\le1/(\pi\delta)$, $\mathcal Y_n\le Ch/\delta$. Hence
+\[
+\EE\Bigl[\Bigl(\sum_n\bigl(\mathcal Y_n-\EE[\mathcal Y_n\mid\cF^N_{t_n}]\bigr)\Bigr)^2\Bigr]\le\sum_n\EE[\mathcal Y_n^2]\le\frac{Ch}\delta\sum_n\EE[\mathcal Y_n]\le\frac{Ch}{\delta^2}\longrightarrow0 .
+\]
+The entries of $G$ are nonnegative and the coefficients $c^i$ are constant during a step. By Lemma~\ref{lem:step} and the uniform continuity of $\psi$ in time,
+\[
+\EE[\mathcal Y_n\mid\cF^N_{t_n}]\ge(1-\eta_N)\,h\int(\psi(t_n,x)-o(1))^+\sum_{j,l}G_{jl}\bigl(\widehat{\mathcal V}_j\widehat Q_l\bigr)(t_n,x)\,dx .
+\]
+
+\textit{Step 2: inside a node.} We work at the time $t_n$. Let $\kappa^\varrho=\kappa_\delta\ind_{[-\varrho,\varrho]}$, and let $q_j=\kappa^\varrho*Q_j^{\mathrm u}$, where $Q^{\mathrm u}_j$ is the part of $Q_j$ that comes from the unchanged paths. For an unchanged path of the class $j$ with $|x-X^i|\le\varrho$, we have $A^i\ge y_j$, $\varphi_k(X^i)\ge\varphi_k^-(x)$, and $\sigma^2(t_n,X^i)\ge(1-o(1))\sigma^2(t_n,x)$. By~\eqref{eq:L}, $c^i\ge(1-o(1))\,y_j\,\sigma^2(t_n,x)\sum_kJ_k\varphi^-_k(x)$. Hence
+\[
+\widehat{\mathcal V}_j(x)\ge(1-o(1))\,\sigma^2(t_n,x)\sum_kJ_k\,\varphi_k^-(x)\,y_j\,q_j(x),\qquad\widehat Q_l(x)\ge q_l(x).
+\]
+With $q=(q_1,\dots,q_m)$, this gives
+\[
+\sum_{j,l}G_{jl}\widehat{\mathcal V}_j\widehat Q_l\ge(1-o(1))\,\sigma^2(t_n,x)\sum_kJ_k\,\varphi^-_k(x)\;q(x)^\T YG\,q(x) .
+\]
+The quadratic form $x\mapsto x^\T YGx$ is nonnegative, hence convex. On the time step and spatial cell corresponding to $(n,k)$, set
+\begin{equation}\label{eq:tildeQ}
+\widetilde Q_j(t,x)=\widetilde Q_{j,k}\defeq\eps^{-1}\int\varphi^-_k q_j\,dx .
+\end{equation}
+Set $\widetilde Q_j=0$ on $[s,s^h)$. At a node with $\int\varphi^-_k=0$ the contribution is zero. At other nodes take the infimum of the nonnegative weight $(\psi(t_n,\cdot)-o(1))^+\sigma^2(t_n,\cdot)$ over the support of $\varphi^-_k$ before applying Jensen. Since $\int\varphi^-_k\le\eps$, the unweighted Jensen bound is
+\[
+\int\varphi_k^-\;q^\T YGq\,dx\ge\Bigl(\int\varphi^-_k\,dx\Bigr)^{-1}\eps^2\,\widetilde Q_k^\T YG\widetilde Q_k\ge\eps\,\widetilde Q_k^\T YG\widetilde Q_k .
+\]
+The infimum differs from $(\psi\sigma^2)(t_n,k\eps)$ by $o(1)$ uniformly on the relevant nodes. On those nodes, \eqref{eq:Dk} bounds in expectation the resulting error multiplier $\sum_{n,k}h\eps J_k(a_k/\eps)^2$, since $\widetilde Q_{j,k}\le a_k/\eps$ by the comparison below. Replacing the nodal value by the cell average of $\psi\sigma^2$ has the same error bound.
+
+\textit{Step 3: comparison of $\widetilde Q$ and $Q'$.} If $|x-x'|\le\varrho$, then $\varphi^-_k(x)\le\varphi_k(x')$. Hence $\widetilde Q_j\le Q'_j$. At the time $t_n$,
+\[
+\eps\,(Q'_{j,k}-\widetilde Q_{j,k})=\int Q^{\mathrm u}_j(dx')\int\kappa_\delta(x-x')\Bigl(\varphi_k(x')-\ind_{\{|x-x'|\le\varrho\}}\varphi^-_k(x)\Bigr)dx,
+\]
+and the integrand is nonnegative. We sum over the nodes that meet the support of $\psi$. This sum is at most the sum over all $k$ of the same expressions restricted to the $x'$ near the support of $\psi$. Since $\sum_k\varphi_k(x')=1$, it is at most
+\[
+\int_{|u|>\varrho}\kappa_\delta(u)\,du+\int_{\text{near }\operatorname{supp}\psi}g^N(x)\,(\kappa_\delta*Q)(x)\,dx .
+\]
+The first term tends to $0$ because $\varrho/\delta\to+\infty$. The sum over $n$ of $h$ times the second term tends to $0$ in $L^1$ by Lemma~\ref{lem:edges}.
+\end{proof}
+
+\section{Convergence of the leverage function}\label{sec:limit}
+
+\subsection{Limits along a subsequence}
+
+We take the window lengths $\tau\in\mathcal T=\{2^{-q}T:q\ge1\}$ and a sequence of partitions of $[\am,\ap]$ as in Section~\ref{sec:estimates}, with $\theta\to0$. For all but countably many values $y$, we have $\PP(A_t=y)=0$ for almost every $t$ and for every $t$ in the countable set of the beginnings of windows. We choose the numbers $y_2,\dots,y_m$ of every partition among these values.
+
+For each partition and each $\tau$, let $\Gamma^N$ be the image of the Lebesgue measure on $\ocinterval0T\times\R$ under the map
+\begin{equation}\label{eq:occupation}
+(t,x)\longmapsto\bigl(t,x,\widetilde Q_1,\dots,\widetilde Q_m,Q'_1,\dots,Q_m',\mathcal B_1,\dots,\mathcal B_m,\bar b^N\bigr)(t,x),
+\end{equation}
+where the classes are those of the window that contains $t$. This measure describes the oscillations of the densities. By Lemma~\ref{lem:moment}, its restrictions to $\sK\times\R^{3m+1}$, for $\sK$ compact, are tight as random measures. The sequence of the following objects is tight, for all windows and partitions together:
+\begin{itemize}
+\item the measures $\Gamma^N$;
+\item the flows $t\mapsto Q_j(t)$, $t\in[s^h,T]$, of the classes of each window, extended by $Q_j(t)=Q_j(s^h)$ for $t\in[s,s^h]$, in the space of continuous functions with values in the finite measures on $\R$;
+\item the flux measures $\mathcal V_j(t,dx)\,dt$ on $[s,T]\times\R$, and the flow $Q(t)=\frac1N\sum_i\delta_{X^i_t}$ and the flux $\mathcal V(t,dx)\,dt$ of all the paths on $[0,T]$.
+\end{itemize}
+Indeed, by It\^o's formula and~\eqref{eq:flux}, for a smooth function $\psi$ with compact support, $\int\psi\,dQ_j(t)$ is the sum of a Lipschitz function of $t$ with a constant $C_\psi$ and of a martingale with a bracket of at most $C_\psi/N$. The drift and bracket bound in \eqref{eq:flux}, together with the maximal inequality for the Brownian integrals, give $\EE[N^{-1}\sum_i\sup_{t\le T}|X^i_t|]\le C$. This gives compact containment of the measure-valued flows. To bound the tails of the flux, first move every particle back to its position at the start of the step, using the flux-weighted displacement estimate below in \eqref{eq:flux-displacement}. At grid times the flux outside a large interval is bounded by a constant times the masses $P_k+a_k$ of nodes outside a slightly smaller interval. These masses are tight, by the market Gaussian bound and the bound on the particle suprema.
+
+Use the vague topology for the occupation measures on the locally compact product of the time-space domain and the finite-dimensional mark space. Their time-space marginal in the limit is Lebesgue measure: on each compact time-space set the moment bound prevents mass from escaping in the marks. All flow and flux spaces, and their countable product with the occupation spaces, can be taken to be Polish. We also include the common occupation measure of $(\bar s^N,\bar b^N)$ as a coordinate. By Skorokhod's representation theorem, along a subsequence all the objects converge almost surely on a new probability space $\widehat\Omega$, which we may take to be standard Borel. At each subsequent use of a residual converging in probability we may refine this subsequence for a countable dense family of tests. The relations of Section~\ref{sec:estimates} between these objects remain valid, because they depend only on the joint law. The limit of $\Gamma^N$ has the form $\nu^\tau_{t,x}\bigl(d\widetilde Q,dQ',d\mathcal B,db\bigr)\,dt\,dx$, where $\nu^\tau_{t,x}$ is a probability measure that depends on $(t,x)$ and on the element of $\widehat\Omega$. It is called a Young measure. For a given partition, the law of $(s,b)$ with $s=\sum_j(Q_j'+\mathcal B_j)$ under $\nu^\tau_{t,x}$ is the limit of the occupation measures of $(\bar s^N,\bar b^N)$. Hence it depends neither on $\tau$ nor on the partition, and we denote it by $\nu_{t,x}(ds,db)$. Let
+\[
+n(t,x,s)\defeq p(t,x)^{1-\lambda}\,s^\lambda .
+\]
+
+\begin{proposition}[Relations between the limits]\label{prop:relations}
+\textup{(i)} The flow of all the paths converges to a flow of probability measures $q(t,dx)$ with $q(0)=\delta_{x_0}$, and for almost every $t$, $q(t,dx)=q(t,x)\,dx$ with $q(t,x)=\int s\,d\nu_{t,x}$. The flux of all the paths converges to $\sigma^2f\,dt\,dx$ with $f(t,x)=\int n(t,x,s)\,d\nu_{t,x}$. Moreover, $\partial_tq=\frac12(\partial_{xx}+\partial_x)(\sigma^2f)$ and
+\begin{equation}\label{eq:qmoment}
+\EE\Bigl[\int_0^T\!\!\int\frac1{\cosh x}\int n(t,x,s)\,s\;\nu_{t,x}(ds,db)\,dx\,dt\Bigr]<+\infty .
+\end{equation}
+\textup{(ii)} For every partition of the sequence and almost every $(t,x)$, there are, almost surely, a random vector $Q$ with nonnegative components and a random variable $\bar b$, and numbers $v_1,\dots,v_m\ge0$, such that $(\sum_jQ_j,\bar b)$ has the law $\nu_{t,x}$,
+\begin{equation}\label{eq:rel}
+\sum_jy_jQ_j\le\bar b\le(1+\theta)\sum_jy_jQ_j,
+\end{equation}
+and such that $Q$ and $v$ satisfy~\eqref{eq:vhyp} and~\eqref{eq:ineq} for $p=p(t,x)$, whenever $q(t,x)>0$.
+\end{proposition}
+\begin{proof}
+\textit{Step 1: part \textup{(i)}.} For a continuous $\psi$ with compact support in $\ocinterval0T\times\R$, we have
+\[
+\int\!\!\int\psi\,Q(t,dx)\,dt=\int\!\!\int\psi\,\bar s^N\,dx\,dt+o_\PP(1),
+\]
+since the paths move by $o(1)$ in the mean during a time step and $\varphi_k$ has a support of length $C\eps$. By Lemma~\ref{lem:moment}, $\bar s^N$ is bounded in $L^{1+\lambda}$ on compact sets. It is therefore uniformly integrable, and the limit is the integral of $\psi\int s\,d\nu_{t,x}$. This gives $q$. Similarly, by~\eqref{eq:L} and~\eqref{eq:interp}, with $\bar n^N\defeq J^N\bar b^N$,
+\[
+\int\!\!\int\psi\,\mathcal V(t,dx)\,dt=\sum_nh\sum_k(\psi\sigma^2)(t_n,k\eps)\,J_kb_k+o_\PP(1)=\int\!\!\int\psi\,\sigma^2\,\bar n^N\,dx\,dt+o_\PP(1).
+\]
+Here we used that, conditionally on the information at the beginning of each step, the expected displacement is at most $C\sqrt{C_Nh}$ for large $N$. The total flux bound then gives
+\begin{equation}\label{eq:flux-displacement}
+\frac1N\sum_i\EE\Bigl[\int_0^Tc^i_t\,\bigl|X^i_t-X^i_{t_n(t)}\bigr|\,dt\Bigr]\le C\sqrt{C_Nh}\longrightarrow0 .
+\end{equation}
+By~\eqref{eq:J}, $\bar n^N=\min(P_k/(\eps\bar s^N),R_N)^{1-\lambda}\,\bar s^N$. Put $P^N=P_k/\eps$ on the cell. For $\lambda<1$ the cap changes $(P^N)^{1-\lambda}(\bar s^N)^\lambda$ only if $\bar s^N<P^N/R_N$, and its contribution to the error is bounded by $P^N R_N^{-\lambda}$. For $\lambda=1$ the error due to the density factor is zero. Since $P^N\to p$ uniformly on compact sets,
+\begin{equation}\label{eq:nbar}
+|\bar n^N-n(t,x,\bar s^N)|\le o(1)\,\bigl(1+(\bar s^N)^\lambda\bigr)\qquad\text{on compact subsets of }\ocinterval0T\times\R .
+\end{equation}
+This gives $f$. The equation for $q$ is the limit of It\^o's formula for $\int\psi\,dQ(t)$. Finally, $J_k(a_k/\eps)^2\ge\bar n^N\bar s^N/\ap$. On each compact set, apply convergence of the occupation measures to bounded truncations of $n(t,x,s)s$ and use \eqref{eq:nbar}, first on bounded sets in $s$. Then let the truncations and the compact sets increase, using \eqref{eq:Dk} and Fatou's lemma with the spatial weight. This gives \eqref{eq:qmoment}.
+
+\textit{Step 2: products of weak limits.} Fix a partition and a window $\cointerval s{s+\tau}$. The limits of the flows $Q_j$ have densities $q^\tau_j$ with $\sum_jq^\tau_j=q$, and $q^\tau_j=\int(Q'_j+\mathcal B_j)\,d\nu^\tau_{t,x}$. The limits of the flux measures $\mathcal V_j$ are at most $\sigma^2f\,dt\,dx$. We write them as $\sigma^2v_j^\tau\,dt\,dx$, so that $\sum_jv_j^\tau=f$. We pass to the limit in~\eqref{eq:energy}. For almost every $t$, the limit of $Q_j(t)$ has no atom. For these $t$, the functions $F_j(t,\cdot)$ are monotone and converge to the continuous function $F_j^\tau(t,x)=\int_{-\infty}^xq_j^\tau(t,y)\,dy$ uniformly in $x$. The $L^1(dt)$ error from replacing each $F_j$ by $F_j^\tau$, uniformly on compact spatial sets, therefore vanishes by dominated convergence. The time marginal of every flux, before and after the limit, is bounded by $C\,dt$. To test weak convergence of the flux against $F_j^\tau$, apply Lusin's theorem to $t\mapsto F_j^\tau(t,\cdot)$ with values in $C(I)$, where $I$ is a compact spatial interval containing the support of the test. On a closed set of times of arbitrarily large measure this map is continuous. Extend the resulting scalar function of $(t,x)$ continuously and boundedly off that set. The mass of the remaining times is uniformly small. This justifies that the right side of~\eqref{eq:energy} converges in probability to
+\[
+\int\!\!\int\Bigl(2\,\partial_t\psi\,F^\tau_jF^\tau_l+(\psi-\partial_x\psi)\,\sigma^2\bigl(F^\tau_jv^\tau_l+F^\tau_lv^\tau_j\bigr)\Bigr)dx\,dt .
+\]
+On the other hand, $\partial_tF^\tau_j=\frac12(1+\partial_x)(\sigma^2v^\tau_j)$ in the window. To obtain this identity, first differentiate in $x$ and use the forward equation for $q_j^\tau$. The remaining distribution is constant in $x$. Testing against translates to $-\infty$ of a smooth spatial function of integral one shows that the constant is zero, since $F_j^\tau(t,x)\to0$ as $x\to-\infty$ and the flux is integrable. On compact sets, $q^\tau_j\le q\in L^{1+\lambda}$ and $v_j^\tau\le f\in L^{(1+\lambda)/\lambda}$, because $f^{1/\lambda}\le C_\sK\,q$ by Jensen's inequality. These two exponents are conjugate. Convolving the primitive equation in $x$ gives functions absolutely continuous in time after testing. Apply the product rule and integrate by parts for the convolved functions. On a slightly enlarged compact set the two mollified densities converge in their respective conjugate spaces, so the products converge in $L^1$. Thus the last integral is equal to
+\[
+\int\!\!\int\psi\,\sigma^2\bigl(v^\tau_jq^\tau_l+v^\tau_lq_j^\tau\bigr)\,dx\,dt .
+\]
+For a symmetric matrix $G$, we have proved that
+\begin{equation}\label{eq:products}
+\int\!\!\int\psi\sum_{j,l}G_{jl}\widehat{\mathcal V}_j\widehat Q_l\,dx\,dt\longrightarrow\int\!\!\int\psi\,\sigma^2\sum_{j,l}G_{jl}\,v^\tau_jq^\tau_l\,dx\,dt\qquad\text{in probability.}
+\end{equation}
+
+\textit{Step 3: inequality for a fixed $\tau$.} Let $G\in\mathcal S_Y$. By Lemma~\ref{lem:lower}, the left side of~\eqref{eq:products} is at least the integral of $\psi\sigma^2(\bar n^N/\bar b^N)\widetilde Q^\T YG\widetilde Q$, up to $o_\PP(1)$. On the admissible cone, $b\ge\am s$ and each $\widetilde Q_j\le s$. The function $(n(t,x,s)/b)\,\widetilde Q^\T YG\widetilde Q$ extends continuously at $s=b=0$ by zero, because it is bounded by $C_G p^{1-\lambda}s^{1+\lambda}$. It is nonnegative. By~\eqref{eq:nbar}, for every $\iota>0$ and for $N$ large, $\bar n^N\ge(1-\iota)\,n(t,x,\bar s^N)\ind_{\{\bar s^N>\iota\}}$ on the support of $\psi$. Moreover, $\widetilde Q=Q'$ almost surely under $\nu^\tau_{t,x}$ by Lemma~\ref{lem:lower}. We let $N\to+\infty$ and then $\iota\to0$. Since $\psi\ge0$ is arbitrary, we obtain, for almost every $(t,x)$,
+\begin{equation}\label{eq:reltau}
+\int\ind_{\{b>0\}}\frac{n(t,x,s)}b\,Q'^\T YGQ'\,d\nu^\tau_{t,x}\le\sum_{j,l}G_{jl}\,v_j^\tau q_l^\tau .
+\end{equation}
+For the lower bound on $v_j^\tau$, use just the unchanged paths in $\mathcal V_j$ and move their test functions to the nodes as in \eqref{eq:flux-displacement}. The nodal flux of this class is bounded below by $\sigma^2(t_n,k\eps)y_jJ_k\eps Q'_{j,k}$, with the testing error controlled by the total flux bound. The same lower semicontinuity argument, with an integrand extending by zero at $s=0$ since $nQ'_j/b\le n/\am$, gives
+\begin{equation}\label{eq:vlow}
+v^\tau_j\ge y_j\int\ind_{\{b>0\}}\frac{n(t,x,s)}b\,Q'_j\,d\nu^\tau_{t,x} .
+\end{equation}
+
+\textit{Step 4: $\tau\to0$.} Let $e^N(\tau)$ be the expectation of $\int_0^T\frac1N\sum_i\ind\{\text{the path }i\text{ is changed}\}\,dt$, and let $e(\tau)=\limsup_Ne^N(\tau)$. For almost every $t$, $A$ has almost surely no jump at $t$. Hence $A_{t_n(t)}\to A_t$ and $A_{s^h}\to A_s$ as $h\to0$, where $s=\tau\lfloor t/\tau\rfloor$. By the choice of the numbers $y_j$,
+\[
+e(\tau)\le\int_0^T\PP\bigl(A_t\text{ and }A_{\tau\lfloor t/\tau\rfloor}\text{ are not in the same class}\bigr)\,dt\longrightarrow0\qquad(\tau\to0).
+\]
+On the one hand,
+\[
+\EE\Bigl[\int_0^T\!\!\int\!\int\sum_j\mathcal B_j\,d\nu^\tau_{t,x}\,dx\,dt\Bigr]\le e(\tau)\to0 .
+\]
+On the other hand, for $\tau,\tau'\in\mathcal T$, a path that is unchanged for both window lengths is in the same class for both. By the lower semicontinuity of the total variation, this gives
+\[
+\EE\Bigl[\int_0^T\!\!\int\big|q^\tau_j-q^{\tau'}_j\big|\,dx\,dt\Bigr]\le e(\tau)+e(\tau').
+\]
+Therefore $q^\tau_j$ converges in $L^1$ to a function $q_j$. Since $q^\tau_j\le q$, it also converges in $L^{1+\lambda}(\widehat\Omega\times\sK)$ for every compact $\sK$. We choose a sequence $\tau\to0$ along which $v^\tau_j$ converges weakly in $L^{(1+\lambda)/\lambda}(\widehat\Omega\times\sK)$ to a function $v_j$, and along which the Young measures on $\widehat\Omega\times\ocinterval0T\times\R$ converge to a kernel $\nu^0$. On each compact time-space set, view these kernels as measures with fixed base marginal $d\widehat\PP\,dt\,dx$. The moment bound gives tightness in the mark variables. Weak convergence on the product can be upgraded to testing against bounded functions measurable in the base and continuous in the marks, by the fixed marginal and Lusin's theorem, and we take an exhaustion diagonal~\cite{Valadier1994}. The common $(s,b)$ marginal is preserved by these tests. The inequalities for fixed $\tau$ can be integrated against any nonnegative bounded measurable base test. Passing to the limit against such tests and then using localization gives the inequalities almost everywhere on the base. Under $\nu^0$, $\mathcal B=0$. We set $Q=Q'$ and $\bar b=b$ under $\nu^0$. Then $(\sum_jQ_j,\bar b)$ has the law $\nu_{t,x}$, \eqref{eq:bbounds} gives~\eqref{eq:rel}, and $\int Q_j\,d\nu^0=q_j$. By lower semicontinuity, \eqref{eq:reltau} and~\eqref{eq:vlow} pass to the limit, because $q^\tau_l$ converges strongly and $v^\tau_j$ weakly in spaces with conjugate exponents. With~\eqref{eq:rel}, we obtain, for almost every $(t,x)$ and every $G$ in a countable dense subset of $\mathcal S_Y$,
+\[
+\int\ind_{\{s>0\}}\,\frac n{\sum_jy_jQ_j}\,Q^\T YGQ\,d\nu^0\le(1+\theta)\sum_{j,l}G_{jl}\,v_jq_l .
+\]
+Both sides are continuous in $G$, because $\int n\,s\,d\nu_{t,x}<+\infty$ by~\eqref{eq:qmoment}. This is~\eqref{eq:ineq}. Finally, $\sum_jv_j=f$, and the limit of~\eqref{eq:vlow} shows that $v_j>0$ if $Q_j$ is not almost surely $0$. This is~\eqref{eq:vhyp}.
+\end{proof}
+
+\subsection{A monotone equation}
+
+\begin{lemma}[Unique density]\label{lem:pde}
+Let $t\mapsto q(t,dx)$ be a weakly continuous flow of probability measures on $[0,T]$ with $q(0)=\delta_{x_0}$ and $q(t,dx)=q(t,x)\,dx$ for almost every $t$. Suppose that $\int_0^T\int(\cosh x)^{-1}p^{1-\lambda}q^{1+\lambda}\,dx\,dt<+\infty$ and
+\begin{equation}\label{eq:pde}
+\partial_tq=\frac12(\partial_{xx}+\partial_x)\bigl(\sigma^2p^{1-\lambda}q^\lambda\bigr)
+\end{equation}
+in the sense of distributions on $\oointerval0T\times\R$. Then $q=p$.
+\end{lemma}
+\begin{proof}
+Let $w=q-p$, $g=\sigma^2(p^{1-\lambda}q^\lambda-p)$ and $U(t,x)=\int_{-\infty}^xw(t,y)\,dy$. Then $|U|\le1$ and $\partial_tU=\frac12(1+\partial_x)g$. The possible spatial constant in this identity vanishes by testing to the far left, as in the proof of Proposition~\ref{prop:relations}. With $m=q/p$, we have $wg=\sigma^2p^2(m-1)(m^\lambda-1)\ge0$. Since $|m^\lambda-1|\le|m-1|$,
+\begin{equation}\label{eq:gw}
+g^2=\sigma^4p^2(m^\lambda-1)^2\le\sigma^2\,wg .
+\end{equation}
+On compact subsets of $\ocinterval0T\times\R$, $w\in L^{1+\lambda}$ and $g\in L^{(1+\lambda)/\lambda}$. For a smooth function $\chi\ge0$ with compact support, it follows by regularization in $x$ that, for almost all $0<t_0<t$,
+\[
+\int\chi U^2(t,x)\,dx-\int\chi U^2(t_0,x)\,dx=\int_{t_0}^t\!\int\Bigl((\chi-\chi')Wg-\chi\,wg\Bigr)dx\,du .
+\]
+We take $\chi(x)=\chi_0(x/R)/\cosh x$ with a cut-off function $\chi_0$ and let $R\to+\infty$. The functions $wg/\cosh x$ and $Wg/\cosh x$ are integrable, because $|g|\le C(p+q)$, $wg\le C(p^2+p^{1-\lambda}q^{1+\lambda})$ and $p$ satisfies~\eqref{eq:gauss}. Hence the identity holds for $\chi=1/\cosh x$, for which $|\chi'|\le\chi$. By~\eqref{eq:gw}, $2|U||g|\le wg+\sigma^2W^2$. We obtain
+\[
+\int\frac{U^2(t,x)}{\cosh x}\,dx\le\int\frac{U^2(t_0,x)}{\cosh x}\,dx+C\int_{t_0}^t\int\frac{U^2(u,x)}{\cosh x}\,dx\,du .
+\]
+As $t_0\to0$, $q(t_0)$ and $p(t_0)$ converge weakly to the same Dirac measure, so $U(t_0,x)\to0$ for $x\ne x_0$, and the first term tends to $0$. By Gronwall's lemma, $U=0$.
+\end{proof}
+
+\subsection{Strong convergence}
+
+\begin{proposition}[Convergence of the leverage]\label{prop:strong}
+Along the subsequence, $q(t,\cdot)=p(t,\cdot)$ for every $t>0$, and there is a random measurable function $V_*$ on $\ocinterval0T\times\R$ with values in $[\am,\ap]$ such that, in measure on $\widehat\Omega\times\sK$ for every compact $\sK\subset\ocinterval0T\times\R$,
+\[
+\bar s^N\to p,\qquad\bar b^N\to b_*\defeq pV_*,\qquad V^N\to V_* .
+\]
+\end{proposition}
+\begin{proof}
+Let $(t,x)$ be such that Proposition~\ref{prop:relations}(ii) holds for all the partitions of the sequence. If $q(t,x)=0$, then $\nu_{t,x}$ is the Dirac measure at $(0,0)$, since $b\le\ap s$. Let $q(t,x)>0$. For each partition, Lemma~\ref{lem:rigidity} applies to $Q$. With~\eqref{eq:rel}, it gives numbers $s_0>0$ and $g_0$ such that $|s/s_0-1|\le\eta$ and $|s/(g_0b)-1|\le\eta+2\theta$ hold with a probability of at least $1-C_\eta\theta$ under $\nu_{t,x}(ds,db)$. The measure $\nu_{t,x}$ and the center $s_0=(\int s^\lambda\,d\nu_{t,x})^{1/\lambda}$ do not depend on the partition. Sending $\theta$ to zero and then $\eta$ to zero gives $s=s_0$ almost surely. For the ratio $s/b$, take two conditionally independent samples from the common marginal. With probability at least $1-2C_\eta\theta$, their ratios both lie within $C(\eta+\theta)$ of the same $g_0$, since $g_0$ ranges over a fixed compact interval. Sending $\theta$ to zero and then $\eta$ to zero shows equality of the two ratios almost surely. Thus $\nu_{t,x}$ is a Dirac measure.
+
+Hence $\nu_{t,x}=\delta_{(q(t,x),b_*(t,x))}$ for almost every $(t,x)$, and this is equivalent to the convergence of $\bar s^N$ to $q$ and of $\bar b^N$ to $b_*$ in measure on compact sets. Moreover, $f=p^{1-\lambda}q^\lambda$. By~\eqref{eq:qmoment} and Lemma~\ref{lem:pde}, $q=p$ for almost every $t$, and for every $t$ by continuity. By~\eqref{eq:nbar}, $\bar n^N\to p$ in measure. Since $p>0$ and $\am s\le b\le\ap s$, $V^N=\bar b^N/\bar n^N\to b_*/p=V_*\in[\am,\ap]$.
+\end{proof}
+
+\section{The limits are calibrated models}\label{sec:ident}
+
+\begin{lemma}[Uniform integrability]\label{lem:ui}
+Along the subsequence,
+\[
+\lim_{R\to+\infty}\,\sup_N\,\frac1N\sum_{i=1}^N\EE\!\left[\int_0^T c^i_t\,\ind_{\{c^i_t>R\}}\,dt\right]=0,
+\]
+and the laws of $(X^1,\omega^1)$ on $C([0,T])\times\mathcal E$ are tight.
+\end{lemma}
+\begin{proof}
+By~\eqref{eq:L}, $c^i\le C\sum_k\varphi_k(X^i)J_k$. The terms with $J_k\le R/(2C)$ contribute at most $R/2$ to the right side, because $\sum_k\varphi_k=1$. With another constant $C$, this gives
+\[
+c^i\,\ind_{\{c^i>R\}}\le C\sum_k\varphi_k(X^i)\,J_k\,\ind_{\{J_k>R/C\}} .
+\]
+Therefore, the expression in the lemma is at most
+\[
+C\,\EE\Bigl[\int_0^T\!\!\int\bar n^N\ind_{\{J^N>R/C\}}\,dx\,dt\Bigr] .
+\]
+Let $\eta>0$. By $J_kb_k\le P_k+a_k$ and the tightness of $\bar s^N$, there is a compact $\sK\subset\ocinterval0T\times\R$ such that the integral over the complement of $\sK$ is at most $\eta$ for all $N$. On $\sK$, $\bar n^N\le C(1+\bar s^N)$ is uniformly integrable by Lemma~\ref{lem:moment}, and $J^N\to1/V_*\le1/\am$ in measure. For $R>2C/\am$, the integral over $\sK$ tends to $0$ as $N\to+\infty$. For each fixed $N$, $c^i$ is bounded. This proves the first claim.
+
+By symmetry, $\EE\bigl[\int_0^Tc^1_t\ind_{\{c^1_t>R\}}\,dt\bigr]$ is at most $\eta_R$ with $\eta_R\to0$. Let $S\le S'\le S+\vartheta$ be stopping times. Then $\EE\bigl[\int_S^{S'}c^1_t\,dt\bigr]\le R\vartheta+\eta_R$, and $\EE[|X^1_{S'}-X^1_S|\wedge1]\le(R\vartheta+\eta_R)^{1/2}+R\vartheta+\eta_R$. By Aldous' criterion~\cite[Theorem~VI.4.5]{JacodShiryaev2003}, the laws of $X^1$ are tight, and their limits are carried by $C([0,T])$. The law of $\omega^1$ is fixed.
+\end{proof}
+
+It follows that the random measures $m^N$ are tight~\cite[Proposition~2.2]{Sznitman1991}. On a further subsequence use a joint Skorokhod representation for all the preceding occupation and flux objects together with $m^N$, and denote its limit by $m$. The preceding results concern their joint law and thus hold on this representation. For fixed $N$, the particle variances in the formulas below are recovered measurably from $m^N$, the grid data and the individual pair $(X^i,\omega^i)$ through \eqref{eq:abP}--\eqref{eq:interp}. Thus averages of these quantities are functions of the represented measure. Stochastic-integral estimates are made on the original particle space and transferred as estimates for the corresponding measurable residuals.
+
+\begin{proposition}[Identification]\label{prop:ident}
+Almost surely, $m$ is the law of $(X,\omega)$ for a calibrated model, and $V_*(t,X_t)=\EE^m\!\left[A_t\mid X_t\right]$ for almost every $t$.
+\end{proposition}
+\begin{proof}
+\textit{Step 1: test functions.} By the law of large numbers for the empirical scenario marginal and joint convergence, the scenario marginal of $m$ is the scenario law almost surely. For $0\le Z\le1$, that law dominates the scenario marginals of both $\EE[Zm^N]$ and $\EE[Zm]$. Hence weak convergence together with this domination implies
+\begin{equation}\label{eq:stable}
+\EE\Bigl[Z\int\Theta\,dm^N\Bigr]\longrightarrow\EE\Bigl[Z\int\Theta\,dm\Bigr]
+\end{equation}
+for every bounded function $\Theta(X,\omega)$ which is measurable in $\omega$ and continuous in $X$. Indeed, $\Theta$ is continuous on a product of compact sets that carries all these measures up to a small mass, by the theorem of Scorza-Dragoni, see~\cite{JacodMemin1981}. In particular, the law of $\omega$ under $m$ is that of the scenario.
+
+\textit{Step 2: no anticipation.} Let $t\in[0,T]$, let $H$ be a bounded continuous function of the path $X$ on $[0,t]$, let $\Psi_t$ be bounded and $\cG_t$-measurable, and let $\Psi$ be bounded and measurable on $\mathcal E$. With $\Psi'=\Psi-\EE[\Psi\mid\cG_t]$,
+\[
+\EE\Bigl[\Bigl(\frac1N\sum_iH(X^i)\Psi_t(\omega^i)\Psi'(\omega^i)\Bigr)^2\Bigr]\le\frac CN,
+\]
+because the terms with $i\ne l$ vanish. Indeed, given $\cF^N_t$, the variables $\Psi'(\omega^i)$ and $\Psi'(\omega^l)$ are independent with mean $0$. By~\eqref{eq:stable}, $\int H\Psi_t\Psi'\,dm=0$ almost surely. Use a countable determining class of continuous cylinder tests for the path and countable generating classes modulo the fixed scenario law for $\cG_t$ and $\sigma(\omega)$. A monotone-class argument gives the identity for all bounded tests simultaneously at every rational time. To extend it to any time $t<T$ and to the right-continuous filtration, take rationals decreasing to $t$ and apply the reverse martingale convergence theorem to the price-scenario filtrations and to the scenario filtration. The terminal time identity is automatic. Completion preserves the identity. This gives Definition~\ref{def:calibrated}(a).
+
+\textit{Step 3: approximation of the local variance.} Let $c^*_t=\sigma^2(t,X_t)\,A_t/V_*(t,X_t)$. For a bounded continuous function $g\ge0$ on $[0,T]\times\R$, let
+\[
+\Delta^N(g)=\frac1N\sum_i\int_0^T\Bigl(\sqrt{c^i_t}-g(t,X^i_t)\sqrt{A^i_t}\Bigr)^2dt,\qquad\Delta(g)=\int_0^T\!\!\int b_*\Bigl(\frac\sigma{\sqrt{V_*}}-g\Bigr)^2dx\,dt .
+\]
+We claim that $\limsup_N\EE[Z\Delta^N(g)]\le\EE[Z\Delta(g)]$ for every variable $Z\in[0,1]$. The error in replacing $g(t,X_t^i)\sqrt{A_t^i}$ by $g(t_n,X_{t_n}^i)\sqrt{A_{t_n}^i}$ tends to zero in the averaged $L^2(\Omega\times[0,T])$ norm. For the factor use $(\sqrt a-\sqrt b)^2\le |a-b|$, boundedness and the absence of a jump at almost every deterministic time. For $g$ use its uniform continuity on compact sets, the mean step displacement and the particle tail bound. Cauchy--Schwarz and \eqref{eq:flux} then give an $o(1)$ error in expectation for the difference between the two squared norms, also after weighting by $Z$. The function $u\mapsto(\sqrt u-g)^2=u-2g\sqrt u+g^2$ is convex. By~\eqref{eq:L} and $\sum_k\varphi_k=1$, this gives
+\begin{align*}
+\frac1N\sum_iA^i\Bigl(\sqrt{L_n(X^i)}-g(X^i)\Bigr)^2&\le\frac1N\sum_i\sum_kA^i\varphi_k(X^i)\Bigl(\sigma(X^i)\sqrt{J_k}-g(X^i)\Bigr)^2\\
+&=\int\bar b^N\bigl(\sigma\sqrt{J^N}-g\bigr)^2dx+o_\PP(1).
+\end{align*}
+The replacement by the nodal and cell values in the last display has $o(1)$ error in expectation. On compact sets the modulus of continuity of $g,\sigma$ multiplies a constant times $\int(\bar b^N+\bar n^N)$, using $2\sqrt{J^N}\le 1+J^N$. Outside a large compact set and near time zero these two masses are uniformly small in expectation, by \eqref{eq:flux}, $J_kb_k\le P_k+a_k$ and the particle and market tail bounds. Locally they are uniformly integrable by Lemma~\ref{lem:moment}. Proposition~\ref{prop:strong} and Vitali's theorem now give the claim with the weight $Z$.
+
+Similarly, $\EE^m[A_t\,\psi(t,X_t)]$, integrated over $t$, is the limit of $\int\int\psi\,\bar b^N\,dx\,dt$, which is $\int\int\psi\,b_*\,dx\,dt$. Since the density of $X_t$ under $m$ is $p(t,\cdot)$, this proves $\EE^m\!\left[A_t\mid X_t\right]=V_*(t,X_t)$. It follows that
+\[
+\EE^m\Bigl[\int_0^T\Bigl(\sqrt{c^*_t}-g(t,X_t)\sqrt{A_t}\Bigr)^2dt\Bigr]=\Delta(g).
+\]
+
+\textit{Step 4: the equation.} Let $f$ be a smooth function with compact support on $\R^2$. For a path of local variance $c$, let
+\[
+\mathcal Kf(c,x,w)=\frac12c\,\partial_{xx}f+\sqrt c\,\partial_{xw}f+\frac12\,\partial_{ww}f-\frac12c\,\partial_xf .
+\]
+Let $s<t$, and let $H$ and $\Psi_s$ be as in Step~2 for the time $s$. By~\eqref{eq:interp} and It\^o's formula,
+\[
+\frac1N\sum_iH(X^i)\Psi_s(\omega^i)\Bigl(f(X^i_t,W^i_t)-f(X^i_s,W^i_s)-\int_s^t\mathcal Kf(c^i_u,X^i_u,W^i_u)\,du\Bigr)
+\]
+is a mean of $N$ orthogonal stochastic integrals, and its second moment is at most $C_f/N$. Let $\eta>0$. There is a countable family of bounded nonnegative continuous functions $g_1,g_2,\dots$ such that, almost surely, $\Delta(g_l)<\eta$ for some $l$. Let $Z_l$ be the indicator of the event that $l$ is the first such index, and let $Z$ be any other indicator. We replace $c^i_u$ by $g_l^2(u,X^i_u)A^i_u$. Write $|c-d|=|\sqrt c-\sqrt d|(\sqrt c+\sqrt d)$, where $d=g_l^2A$. The integrated averaged $d$ is at most twice the integrated averaged $c$ plus $2\Delta^N(g_l)$. By Cauchy--Schwarz and~\eqref{eq:flux}, the error in the last expression, multiplied by $ZZ_l$, has an expectation of at most $C_f\,\EE[ZZ_l(\Delta^N(g_l)+\Delta^N(g_l)^{1/2})]$. After this replacement, \eqref{eq:stable} applies, because $W_u$ and $A_u$ are functions of $\omega$. In the limit, we replace $g_l^2A$ by $c^*$ with a similar error. We obtain
+\[
+\Big|\EE\Bigl[ZZ_l\int H\,\Psi_s\Bigl(f(X_t,W_t)-f(X_s,W_s)-\int_s^t\mathcal Kf(c^*_u,X_u,W_u)\,du\Bigr)dm\Bigr]\Big|\le C_f\,\sqrt\eta\;\PP(Z_l=1).
+\]
+We sum over $l$ and let $\eta\to0$. Since $Z$ was arbitrary, the limiting residual is zero almost surely. Use countable dense smooth generator tests and countable determining history tests at rational times, and then continuity and time integrability to extend the martingale identities. Almost surely, $(X,W)$ is therefore under $m$ a solution of the martingale problem for $\mathcal Kf(c^*,\cdot)$ with respect to $(\cF_t)$. Hence $M_t=X_t-x_0+\frac12\int_0^tc^*_u\,du$ is a continuous local martingale with $\langle M\rangle_t=\int_0^tc^*_u\,du$ and $\langle M,W\rangle_t=\int_0^t\sqrt{c_u^*}\,du$. The bracket of $M-\int_0^\cdot\sqrt{c^*_u}\,dW_u$ is $0$, so that $M_t=\int_0^t\sqrt{c_u^*}\,dW_u$. This is~\eqref{eq:model} with $V=V_*$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:main}}]
+(ii) Every subsequence has a further subsequence along which Propositions~\ref{prop:strong} and~\ref{prop:ident} hold on $\widehat\Omega$. This is the claimed convergence in law.
+
+(i) By Proposition~\ref{prop:strong}, $\frac1N\sum_i\delta_{X^i_t}$ converges in probability to $p(t,x)\,dx$ for every $t$, along the whole sequence, because the limit is always the same. This gives the convergence of the means of bounded continuous functions, in particular of the prices of the puts. By~\eqref{eq:interp} and $c^i\le C_N$, $e^{X^i_t}$ is a martingale with mean $e^{x_0}=\int e^xp(t,x)\,dx$. For $R>0$, $\frac1N\sum_i(e^{X^i_t}\wedge R)$ converges in $L^1$ to $\int(e^x\wedge R)\,p\,dx$. Hence
+\[
+\EE\Bigl[\frac1N\sum_i\bigl(e^{X^i_t}-e^{X^i_t}\wedge R\bigr)\Bigr]\longrightarrow\int\bigl(e^x-e^x\wedge R\bigr)p(t,x)\,dx,
+\]
+which is small for $R$ large. This gives the convergence of the calls in $L^1$.
+
+(iii) If the calibrated model is unique in law, then $m$ and $V_*$ are deterministic and do not depend on the subsequence. The convergence in law is then a convergence in probability along the whole sequence. Since $m^N\to m$ in probability, the last claim follows from the continuous mapping theorem.
+\end{proof}
+
+\begin{remark}[Path payoffs and propagation of chaos]\label{rem:barrier}
+Under the assumptions of Theorem~\ref{thm:main}, $c^*$ is bounded between two strictly positive constants. At a first hit of a fixed barrier before the end of a deterministic monitoring interval, the continuous martingale part, started from the hitting time and changed to its quadratic-variation clock, is Brownian. Its oscillations of both signs immediately after zero dominate the drift, which is minus one half of the same clock. A first hit at the positive right endpoint has probability zero by the marginal density. Thus the maximum on a nontrivial interval has no atoms. For usual fixed-date digital, barrier and autocall payoffs, discontinuities require equality at a monitored threshold, an event of probability zero at each positive observation date. These properties apply to the continuous interpolation \eqref{eq:interp}.
+
+The forward-start call in Section~\ref{sec:numerics} is also covered under uniqueness. Indeed, the positive martingale $S=e^X$ gives $\EE[S_T/S_u]=1$ for $0<u<T$, both in every particle system and in the calibrated model. The ratio truncated at a fixed level is a bounded continuous path functional. The common mean one controls its omitted tails as in the proof of Theorem~\ref{thm:main}(i), and then gives convergence of the empirical forward-start price. If the calibrated model is unique, the first $k$ price-scenario pairs converge jointly in law to $k$ independent copies of it, by exchangeability and convergence of $m^N$ to a deterministic law~\cite[Proposition~2.2]{Sznitman1991}.
+\end{remark}
+
+\begin{remark}[Input approximation]\label{rem:variants}
+The theorem also allows a stepwise variance approximation $\widehat A$ constructed in each particle's scenario filtration, with the same deterministic bounds, if $\sup_{t<T}\EE[|\widehat A_t-A_{t_n(t)}|]\to0$. To see this, classify by the exact $A_{s^h}$ at the beginning of a window and use $\widehat A_{t_n}$ to decide whether the class changes. At each interior threshold $y_j$ the extra probability of a disagreement is bounded by $\PP(|A_{t_n}-y_j|\le d)+d^{-1}\EE[|\widehat A_{t_n}-A_{t_n}|]$. Integrated in time this tends to zero by first taking the particle limit and then $d\downarrow0$, using the choice of thresholds in Section~\ref{sec:limit}. The bounds through Section~\ref{sec:estimates} use only the deterministic caps. The same mean approximation bound gives the coefficient replacement in Proposition~\ref{prop:ident}. With finitely many fixed time breaks in $\sigma$, one can also apply the estimates on the open pieces using uniform H\"older bounds on each piece, if the breaks are grid dates and the market density satisfies the stated bounds. The contributions of shrinking neighborhoods of the breaks are controlled by the total flux bound.
+
+The matched-weight argument also has a continuum version. For $y\in\R$ use the weight $\varphi((x-y)/\eps)$ in the empirical and market masses and set $L_n(x)=\sigma^2(t_n,x)\int\varphi((x-y)/\eps)J(y)\,dy/\eps$. The normalization is $\int\varphi((x-y)/\eps)\,dy/\eps=1$. The flux estimate uses $\int J(y)b(y)\,dy/\eps$ and the energy estimate uses $\int J(y)D(y)\,dy/\eps$, with $D(y)$ defined from the mass assigned to $y$ as in Lemma~\ref{lem:moment}. That mass is supported in an interval of length $O(\eps)$, so $D(y)\ge c a(y)^2/\eps$. The omitted weight in Lemma~\ref{lem:edges} is now spatially constant and tends to zero by dominated convergence. In Lemma~\ref{lem:lower}, apply Jensen for each $y$ before integrating with $dy/\eps$, which gives the same lower bound for densities $a(y)/\eps,b(y)/\eps$. The coefficients in all subsequent test integrals may be moved from the path price to $y$ on the support of the weight, at error controlled by its $O(\eps)$ width and the corresponding total mass or flux bound. This also applies to the Jensen estimate in Proposition~\ref{prop:ident}. Thus the same limits hold with integral interpolation of $J(y)$. The direct centered quotient uses a different operation.
+\end{remark}
+
+\section{Volatilities without caps}\label{sec:uncapped}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:uncapped}}]
+Let $X^M$ be a calibrated model for $A^M$, with the function $V_M$, and let $b^M=pV_M$. Then $A^M\le A+1$, and
+\begin{equation}\label{eq:bM}
+\int\!\!\int\psi\,b^M\,dx\,dt=\EE\Bigl[\int_0^T\psi(t,X^M_t)\,A^M_t\,dt\Bigr] .
+\end{equation}
+For any measurable time-space set $D$ and any $L>0$, \eqref{eq:bM} gives
+\[
+ \int_D b^M(t,x)\,dx\,dt
+ \le L\int_D p(t,x)\,dx\,dt
+ +\EE\!\left[\int_0^T (A_t+1)\ind_{\{A_t+1>L\}}\,dt\right].
+\]
+Since $A+1$ is integrable, this proves uniform integrability on time-space and uniformly small mass outside large compact sets and near time zero. If $V_M(t,x)<\iota$, then $\PP(A^M_t<2\iota\mid X^M_t=x)\ge\frac12$ by Markov's inequality. Hence, for $M>1/(2\iota)$,
+\begin{equation}\label{eq:Vsmall}
+\int_0^T\!\!\int p\,\ind_{\{V_M<\iota\}}\,dx\,dt\le2\int_0^T\PP(A_t<2\iota)\,dt\longrightarrow0\qquad(\iota\to0).
+\end{equation}
+
+\textit{Step 1: relations between the limits.} Choose $R>1$ and thresholds $1/R=y_1<\dots<y_{m+1}=R$ with $y_{j+1}\le(1+\theta)y_j$, $0<\theta\le1$. Use a sequence of $R$'s and thresholds avoiding the exceptional atoms as in Section~\ref{sec:limit}. Class $j\le m$ is $\cointerval{y_j}{y_{j+1}}$ and the remaining points form one further class. Let $\tau$ run through dyadic window lengths. For a window beginning at $s$, let $q_j^M$ be the time-space density of $X^M$ restricted to the event that $A^M_s$ lies in class $j$. Define $b_j^M$ and $v_j^M$ by
+\[
+ b_j^M(t,x)=p(t,x)\,\EE^M\!\left[A_t^M\ind_{\{A_s^M\text{ in class }j\}}\mid X_t^M=x\right],
+ \qquad
+ v_j^M(t,x)=\frac{b_j^M(t,x)}{V_M(t,x)}.
+\]
+We have $\sum_j q_j^M=\sum_j v_j^M=p$, including the further class. The class indicator is known at $s$, so $\partial_t q_j^M=\frac12(\partial_{xx}+\partial_x)(\sigma^2 v_j^M)$ in the window. Away from time zero, both densities are bounded by $p$. Their weak limits for a fixed partition and window length are denoted by $q_j^\tau,v_j^\tau$.
+
+Set $F_j^M(t,x)=\int_{-\infty}^x q_j^M(t,y)\,dy$. On closed time intervals inside the window away from zero, these functions are uniformly Lipschitz in $x$. Convolution in $x$ at scale $d$ changes them by $O(d)$, and the primitive equation gives a time derivative for the convolved functions bounded by $C(1+d^{-1})$. Thus they are locally equicontinuous in $(t,x)$. The tight tails inherited from $p$ identify every locally uniform limit with the primitive of $q_j^\tau$. The proof of~\eqref{eq:energy} without the stochastic terms, followed by the same calculation for the limits, gives $v_j^M q_j^M\rightharpoonup v_j^\tau q_j^\tau$ on the open window.
+
+Let $\mathcal B_j^M$ be the density of paths initially in class $j$ that have left it at time $t$ in the window. On paths that remain in class $j$, the variance is at least $y_j$. Therefore
+\[
+ v_j^M q_j^M \ \ge\ y_j\,\frac{p}{b^M}\bigl(q_j^M-\mathcal B_j^M\bigr)^2 .
+\]
+We now take the limits in the order $M\to\infty$ at fixed $\tau,\theta,R$, then $\tau\to0$ at fixed $\theta,R$. Take a common diagonal for the weak limits and the occupation measures, including the occupation of $b^M$ itself. The latter is tight on compacts by uniform integrability and its limit marginal is common to all windows and partitions. On each compact set its limit $\bar b$ is positive almost surely by \eqref{eq:Vsmall} and the positive lower bound of $p$ there. Extend the nonnegative square divided by $b$ lower semicontinuously at $b=0$, or first truncate to $b$ bounded away from zero. This proves the corresponding lower bound in the occupation measure for fixed $\tau$.
+
+For $M>R$, the class of $A^M_u$ is the class of $A_u$ for all $u$. As $\tau\to0$, the mass changing class in a window tends to zero, including the paths entering the central range from outside. This follows by dominated convergence at times of continuity and at values away from the threshold atoms. The same argument applies to mass weighted by $A_t+1$. As in Section~\ref{sec:limit}, the weak limits $q_j^\tau$ form a Cauchy family in $L^1$, by comparison of the frozen classes with the current class. On a compact set they are bounded by $p$, so this is also strong $L^2$ convergence. The $v_j^\tau$ are weakly compact in $L^2$ there. The product thus passes to the limit when $\tau\to0$. If $\nu_{t,x}$ is the resulting joint occupation law of the class densities $(Q_1,\dots,Q_m)$ and $\bar b$, and $v_j$ is the limit flux density after division by $\sigma^2$, then $\sum_{j\le m}v_j\le p$ and
+\begin{equation}\label{eq:relM}
+ v_j\int Q_j\,d\nu_{t,x}\ \ge\ y_j\int\frac{p}{\bar b}\,Q_j^2\,d\nu_{t,x}
+ \qquad(j\le m).
+\end{equation}
+These inequalities hold almost everywhere by localization of the integrated inequalities against nonnegative tests.
+
+For the current classes the sum $\sum_{j\le m}y_jQ_j$ is bounded by $\bar b$. Before taking limits, its difference from $b^M$ consists of the within-class rounding error, bounded by $\theta A_t^M$, and the variance outside $[1/R,R)$. Changes between frozen and current classes contribute at most a constant times the changed mass weighted by $A_t+1$, which vanishes as above. Passing to the limit gives for each compact $\sK$
+\begin{equation}\label{eq:rhoR}
+\int_\sK\!\int\left(\bar b-\sum_{j\le m}y_jQ_j\right)d\nu_{t,x}\,dx\,dt
+\le \varrho(\theta,R)
+\defeq \theta\,\EE\!\left[\int_0^T(A_t+1)\,dt\right]
++\frac TR+\EE\!\left[\int_0^T A_t\ind_{\{A_t\ge R\}}\,dt\right].
+\end{equation}
+
+\textit{Step 2: no oscillation.} Let $u_j=v_j/p$ and $e_j=y_jQ_j/\bar b$. By~\eqref{eq:relM}, $Q_j=0$ almost surely if $v_j=0$, and we omit these indices. We multiply~\eqref{eq:relM} by $y_j/v_j$ and sum over $j$:
+\[
+\int\bar b\sum_j\frac{e_j^2}{u_j}\,d\nu_{t,x}\le\int\bar b\sum_je_j\,d\nu_{t,x}.
+\]
+Since $\sum_ju_j\le1$, we have $\sum_j(e_j-u_j)^2/u_j\le\sum_je_j^2/u_j-2\sum_je_j+1$. With~\eqref{eq:rhoR}, this yields
+\begin{equation}\label{eq:euM}
+\int_\sK\!\int\bar b\sum_j\frac{(e_j-u_j)^2}{u_j}\,d\nu_{t,x}\,dx\,dt\le\int_\sK\!\int\bar b\Bigl(1-\sum_je_j\Bigr)d\nu_{t,x}\,dx\,dt\le\varrho(\theta,R).
+\end{equation}
+No condition on the ratio of the volatilities is needed here, because the density of $X^M$ is exactly $p$.
+
+Let $\iota\in\oointerval01$ and take $R>1/\iota$. Define $Q^\iota=p-\sum_{y_j\ge\iota}Q_j\ge0$. Omitted paths belong to classes with $A_t<(1+\theta)\iota$ or to the tails outside the central range. Their mass gives
+\[
+\int_\sK\int Q^\iota\,d\nu_{t,x}\,dx\,dt\le\int_0^T\PP\bigl(A_t\le2\iota\text{ or }A_t\ge R\bigr)\,dt .
+\]
+Since $\sum_{y_j\ge\iota}Q_j=\bar b\sum_{y_j\ge\iota}e_j/y_j$, the number $U=\sum_{y_j\ge\iota}u_j/y_j$ satisfies
+\[
+\Big|\frac p{\bar b}-U\Big|\le\frac{Q^\iota}{\bar b}+\frac1\iota\sum_j|e_j-u_j|\le\frac{Q^\iota}{\bar b}+\frac1\iota\Bigl(\sum_j\frac{(e_j-u_j)^2}{u_j}\Bigr)^{1/2}.
+\]
+Fix $d,\iota>0$. On $\{\bar b\ge d\}$, Markov's inequality and \eqref{eq:euM} bound the integrated probability that the square-root term exceeds $\eta$ by $\varrho(\theta,R)/(d\,\iota^2\eta^2)$. The corresponding probability for the first term is bounded by $(d\eta)^{-1}\int_\sK\int Q^\iota\,d\nu_{t,x}\,dx\,dt$. First let $\theta\to0$ and $R\to\infty$, then $\iota\downarrow0$, and finally $d\downarrow0$, using positivity of $\bar b$. The integrated probability that $p/\bar b$ differs from $U$ by more than $2\eta$ tends to zero. At each $(t,x)$ compare two independent samples from the common marginal in $\bar b$ to the same $U(t,x)$. Their probability of differing by more than $4\eta$ is bounded by twice the preceding error, uniformly after integration. The common marginal is therefore a Dirac measure for almost every $(t,x)$. Therefore, along the subsequence, $b^M\to b_*$ and $V_M\to V_*=b_*/p\in\oointerval0{+\infty}$, in measure on compact sets.
+
+\textit{Step 3: identification.} Let $c^M_t=\sigma^2(t,X^M_t)A^M_t/V_M(t,X^M_t)$. By~\eqref{eq:Vsmall},
+\[
+\EE\Bigl[\int_0^Tc_t^M\,\ind_{\{V_M(t,X^M_t)<\iota\}}\,dt\Bigr]=\int_0^T\!\!\int\sigma^2p\,\ind_{\{V_M<\iota\}}\,dx\,dt
+\]
+is small for $\iota$ small, uniformly in large $M$, and $c^M\le(C/\iota)(A+1)$ if $V_M\ge\iota$. Hence the variables $c^M$ are uniformly integrable on $\Omega\times[0,T]$. As in Lemma~\ref{lem:ui}, the laws of $(X^M,\omega)$ are tight. Let $m$ be a limit along a subsequence. We follow the proof of Proposition~\ref{prop:ident}, where the empirical measures are replaced by the laws of $(X^M,\omega)$, so that the limit is not random. Steps~1 and~2 hold without the term $C/N$. In Step~3,
+\[
+\EE\Bigl[\int_0^T\Bigl(\sqrt{c_t^M}-g(t,X_t^M)\sqrt{A_t}\Bigr)^2dt\Bigr]\longrightarrow\int\!\!\int b_*\Bigl(\frac\sigma{\sqrt{V_*}}-g\Bigr)^2dx\,dt,
+\]
+because $A^M\to A$ in $L^1(\Omega\times[0,T])$ and the functions $b^M$ and $b^M\sigma^2/V_M=\sigma^2p$ are uniformly integrable. For the same reasons, $\EE^m\!\left[A_t\mid X_t\right]=V_*(t,X_t)$. For the generator identification, bounded continuous $g$ can approximate $\sigma/\sqrt{V_*}$ in $L^2(b_*\,dt\,dx)$, since $\int b_*\sigma^2/V_*=\int\sigma^2 p<\infty$. The difference of variances is controlled by the product of the square-root difference and the sum of the square roots, as in Proposition~\ref{prop:ident}. For the approximating generator with $g^2 A$ in place of $c^M$, truncate $A$ and then remove the truncation using $\EE\int_0^T A_u\,du<\infty$ and the fixed scenario marginal. This proves the martingale identities and hence that $m$ is the law of a calibrated model for $A$ with $V=V_*$.
+
+\textit{Step 4: the particle method.} Let $\mathcal C_M$ and $\mathcal C$ be the sets of the laws of $(X,\omega)$ for the calibrated models for $A^M$ and $A$. By the first part, $\sup_{m\in\mathcal C_M}\mathsf d(m,\mathcal C)\to0$ as $M\to+\infty$. For a fixed $M$, Theorem~\ref{thm:main}(ii) shows that $\EE[\mathsf d(m^N,\mathcal C_M)\wedge1]\to0$ in the regime~\eqref{eq:regime}. The triangle inequality gives the last claim.
+\end{proof}
+
+\section{Numerical study}\label{sec:numerics}
+
+\subsection{Models and protocol}
+
+The initial forward price is $1$, the maturity is $T=1$, and the synthetic market is given by the local volatility
+\[
+\sigma(t,x)=0.2\,\Bigl(1-\frac12\tanh(2x)\Bigr)+0.05\,e^{-4t}.
+\]
+The implied volatility at the maturity decreases from $24.4\,\%$ at the strike $0.7$ to $18.6\,\%$ at the strike $1.3$. We use four volatility scenarios with $A_0=1$. The variance before truncation is $\exp\!\left(\beta Z_t-\tfrac12\beta^2\operatorname{Var}(Z_t)\right)$, where $Z$ is a centered Gaussian process and $\beta$ is the log-variance amplitude.
+\begin{itemize}
+\item \textbf{Bergomi.} $dZ_t=-Z_t\,dt+dB_t$, $\beta=2$ and $\rho=-0.7$. The simulation uses only a numerical upper guard $10^9$ for the variance.
+\item \textbf{Capped Bergomi.} The same process with $\beta=2.5$ and $\rho=-0.7$, where $A$ is capped at $0.1$ and $10$. The ratio is $r=100$ and the supremum for \eqref{eq:C} is $0.08742987$.
+\item \textbf{Capped Bergomi with $\rho=-1$.} The same capped model with $\rho=-1$.
+\item \textbf{Rough Bergomi.} $Z_t=\int_0^t\sqrt{2H}\,(t-s)^{H-1/2}\,dB_s$ with $H=0.1$, $\beta=1.5$ and $\rho=-0.7$. The simulation uses the same numerical upper guard as the first model.
+\end{itemize}
+
+We compare the following estimators with common Gaussian innovations and the same time grid. Their simulated price paths generally differ. The fully correlated case is reported for the standard nodal estimator only.
+\begin{itemize}
+\item \emph{Standard nodal} ($\lambda=1$), using the hat weights in \eqref{eq:abP}--\eqref{eq:L}.
+\item \emph{Density-corrected nodal} ($\lambda=0.08$), using the fixed implementation cap $R_N=10$. This fixed-cap regime lies outside the convergence theorem.
+\item \emph{Quartic grid}, using the quartic kernel of~\cite{GuyonHL2012}. It deposits particle masses on a mesh of width $\eps/8$, convolves both masses, forms the ratio at fine-grid nodes and interpolates its inverse linearly. The quartic half-width is $\sqrt{7/3}\,\eps$. The normalized quartic kernel on $[-1,1]$ has variance $1/7$. For the two hat operations the variance, averaged over relative positions in a grid cell, is $\eps^2/3$, giving the stated nominal match.
+\end{itemize}
+The volatility input $\sigma$ is evaluated at the step midpoint. The Ornstein--Uhlenbeck update uses the exact marginal innovation variance and correlates its standardized innovation with the standardized price increment by $\rho$. In continuous time the correlation of the corresponding innovations is $\rho(1-e^{-h})/\sqrt{h(1-e^{-2h})/2}$. The rough simulation averages its Volterra kernel on each cell and uses the variance of that finite-grid Gaussian sum in the exponential correction. The particle grid is truncated near $\pm2.4$, with safe clipping for the weight evaluations. A finite-volume scheme on $[-2.4,2.4]$, with mesh $0.0025$ and eight substeps per particle step, supplies market masses and option-price targets. It starts with two implicit time intervals and then uses Crank--Nicolson. These are implementation choices at the reported resolutions.
+
+We take $\eps=0.2\,N^{-1/5}$ in the main panel runs. There are $100,200,400,800$ time steps and $64,32,16,8$ repetitions at $N=10^4,4\cdot10^4,1.6\cdot10^5,6.4\cdot10^5$, respectively. For rough Bergomi, the main sequence stops at $N=1.6\cdot10^5$. Replications use integer seeds starting at zero, shared across the estimators at each resolution. The diagnostic ratio $0.04h/\eps^2$ decreases from $0.398$ to $0.263$ in the four-resolution sequence. For a growing implementation cap at finite variance ratio $100$, one joint regime would be $R_N=10\max\{1,(N/10^4)^{1/20}\}$ with the same powers for $h$ and $\eps$. The reported runs use the fixed cap above.
+
+The true conditional variance $V$ is unknown. The reference $V_{\rm ref}$ is the ratio of sums of interpolated variance-weighted and unweighted masses from eight independent standard nodal runs with seeds $5100,\ldots,5107$. We keep $N=2.56\cdot10^6$ for each of the three Ornstein--Uhlenbeck scenarios and $N=6.4\cdot10^5$ for rough Bergomi, with bandwidth $0.1\,N^{-1/5}$. We refine the reference to $6400$ time steps for the Ornstein--Uhlenbeck scenarios and to $3200$ for rough Bergomi. The diagnostic ratio $0.04h/\eps^2$ is then approximately $0.229$ and $0.263$, respectively, versus $1.83$ and $2.10$ for the original reference grids.
+
+For each seed we also run the reference at half the new time resolution with the same $N$ and bandwidth. The coarse Gaussian increments are obtained by summing pairs of fine increments and normalizing the resulting standard normals. The rough factor uses the same discrete Volterra weights as in the main simulations. We compute their causal convolution with the Brownian increments by a zero-padded FFT. The GPU implementation uses single precision for paths and the rough convolution, and double precision to sum the blocks of nodal masses and to average payoffs. A fixed-innovation check compares the implementation on small runs with direct double-precision summation and time stepping. The reference simulations use a new Gaussian stream independent of the test runs. Each refined reference grid contains all the diagnostic recording times of the test runs.
+
+The reported error concerns the \emph{denominator} of the squared leverage. Write $U_N$ for the reciprocal of the recorded interpolated $J$ on the diagnostic grid. For the quartic estimator, the diagnostic uses coarse samples of the fine-grid estimate. Let $t_j=j/10$, $j=2,\ldots,10$, and compare each recorded step coefficient at $t_j-h$ to the refined reference at exactly that time. At each date let $\mu_j$ be the normalized market-mass quadrature on the diagnostic grid $[-0.6,0.45]$, restricted to the estimated 1\%--99\% quantile interval. For the error curves, the weights come from the 100-step market solve at $t_j-0.01$. The reported metric is
+\begin{equation}\label{eq:errV}
+ \mathrm{err}_N=
+ \left(
+ \EE\!\left[
+ \frac19\sum_{j=2}^{10}\int
+ \left(\frac{U_N(t_j,x)}{V_{\rm ref}(t_j,x)}-1\right)^2\,\mu_j(dx)
+ \right]\right)^{1/2}.
+\end{equation}
+The expectation is estimated across the reported repetitions. The code assigns the reference at empty diagnostic points. No such points have positive weight in the reported main or bandwidth-error runs.
+
+\subsection{Convergence of the leverage function}
+\begin{figure}[t]
+\centering
+\pgfplotsset{errax/.style={width=7.9cm,height=6.6cm,xmin=7e3,xmax=9e5,ymin=0.045,ymax=11,
+ xlabel={number of paths $N$},xtick={1e4,4e4,1.6e5,6.4e5},xticklabels={$10^4$,$4\!\cdot\!10^4$,$1.6\!\cdot\!10^5$,$6.4\!\cdot\!10^5$},
+ ytick={0.25,0.5,1,2,4,8},yticklabels={0.25,0.5,1,2,4,8},minor tick style={draw=none},
+ axis line style={black!60},tick style={black!60},grid=major,grid style={black!10},
+ tick label style={font=\footnotesize},label style={font=\small},title style={font=\small},
+ legend style={at={(0.03,0.03)},anchor=south west,draw=none,fill=white,fill opacity=0.8,text opacity=1,font=\footnotesize},legend cell align=left,
+ every axis plot/.append style={line width=1.2pt,mark size=2.7pt}}}
+\begin{tikzpicture}
+\begin{loglogaxis}[errax,title={Standard estimator, four models},ylabel={$\mathrm{err}_N$ in \%}]
+\addplot[draw=black!45,dashed,line width=0.8pt,forget plot] coordinates {(1e+04,8) (6.4e+05,1.516)};
+\node[font=\footnotesize,black!60,anchor=south west,rotate=0] at (axis cs:9e4,3.6) {slope $-\frac25$};
+\addplot[draw=oursc,mark=*,mark options={fill=oursc,draw=white,line width=0.4pt}] coordinates {(10000,3.65996) (40000,2.09866) (160000,1.23216) (640000,0.712866)};\addlegendentry{Bergomi}
+\addplot[draw=soac,mark=square*,mark options={fill=soac,draw=white,line width=0.4pt}] coordinates {(10000,4.43188) (40000,2.55152) (160000,1.48681) (640000,0.872352)};\addlegendentry{capped Bergomi}
+\addplot[draw=thirdc,mark=triangle*,mark options={fill=thirdc,draw=white,line width=0.4pt,scale=1.3}] coordinates {(10000,1.57846) (40000,0.890734) (160000,0.488378) (640000,0.269405)};\addlegendentry{capped, $\rho=-1$}
+\addplot[draw=fourthc,mark=diamond*,mark options={fill=fourthc,draw=white,line width=0.4pt,scale=1.3}] coordinates {(10000,5.07047) (40000,3.11185) (160000,1.90373)};\addlegendentry{rough Bergomi}
+\end{loglogaxis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{loglogaxis}[errax,title={Capped Bergomi, three estimators}]
+\addplot[draw=oursc,mark=*,mark options={fill=oursc,draw=white,line width=0.4pt}] coordinates {(10000,4.43188) (40000,2.55152) (160000,1.48681) (640000,0.872352)};\addlegendentry{Nodal, $\lambda=1$}
+\addplot[draw=oursc,densely dashed,mark=o,mark options={solid,fill=white,draw=oursc}] coordinates {(10000,7.09164) (40000,4.39282) (160000,2.70308) (640000,1.60979)};\addlegendentry{Nodal, $\lambda=0.08$}
+\addplot[draw=soac,mark=square*,mark options={fill=soac,draw=white,line width=0.4pt}] coordinates {(10000,4.16544) (40000,2.39006) (160000,1.39316) (640000,0.813641)};\addlegendentry{\soa}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Relative RMSE of the leverage denominator against the finite-resolution reference, as defined in \eqref{eq:errV}. Both axes are logarithmic.}
+\label{fig:err}
+\end{figure}
+
+
+The fitted slopes in the left panel of Figure~\ref{fig:err} are $-0.39$, $-0.39$, $-0.43$ and $-0.35$ for the standard nodal estimator, in model order. Using the original reference and the same test data, the corresponding fitted slopes were $-0.39$, $-0.39$, $-0.42$ and $-0.37$. For the capped model with $\lambda=0.08$, the new slope is $-0.36$. These are finite-grid slopes as $N$, $h$ and $\eps$ vary together. The standard nodal runs have either $r=100$ or a variance without substantive caps, and the density-corrected runs use a fixed $R_N$. These experiments explore cases outside the stated convergence regime.
+
+\begin{table}[t]
+\centering\small
+\caption{Relative changes in the reference denominator, in percent. Paired time refinement compares the two new grids with common innovations. The final column compares the two independent four-run halves of the fine reference.}
+\label{tab:reference-sensitivity}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & Original to fine & Paired time refinement & Split fine reference\\
+\midrule
+Bergomi & 0.28 & 0.09 & 0.43\\
+Capped Bergomi & 0.34 & 0.15 & 0.46\\
+Capped Bergomi, $\rho=-1$ & 0.08 & 0.01 & 0.11\\
+Rough Bergomi & 1.13 & 0.74 & 1.02\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:reference-sensitivity} uses the metric of~\eqref{eq:errV} at the diagnostic times of the finest reported test grid for each model, with the fine reference as denominator. The original-to-fine column also reflects independent random streams and the change from interpolated reference recording times to exact time matching. The paired column isolates the effect of time refinement at fixed bandwidth and particle count, with sampling noise reduced by pairing. The split diagnostic measures the remaining sampling variation of the reference.
+
+The quartic-grid diagnostic is 6.0--6.7\% lower than the standard nodal diagnostic at these resolutions. The density-corrected diagnostic is 1.60--1.85 times the standard nodal diagnostic. It depends on the estimated price density as well as on the estimated conditional variance. The maximum paired reference change across models is 0.74\%. These comparisons concern the stated bandwidth schedule and are relative to the finite-resolution reference.
+
+\begin{figure}[t]
+\centering
+\pgfplotsset{vax/.style={width=7.9cm,height=6.2cm,xmin=-0.6,xmax=0.42,ymin=0,ymax=9.0,
+ xlabel={log price $x$},axis line style={black!60},tick style={black!60},grid=major,grid style={black!10},
+ tick label style={font=\footnotesize},label style={font=\small},title style={font=\small},
+ legend style={at={(0.97,0.97)},anchor=north east,draw=none,fill=none,font=\footnotesize},legend cell align=left}}
+\begin{tikzpicture}
+\begin{axis}[vax,title={$t=0.5$},ylabel={$V(t,x)$}]
+\addplot[draw=soac,line width=0.7pt] coordinates {(-0.550,8.9120) (-0.540,8.9303) (-0.530,8.4958) (-0.520,8.0518) (-0.510,7.6518) (-0.500,7.4032) (-0.490,7.2133) (-0.480,7.0329) (-0.470,6.9462) (-0.460,6.9319) (-0.450,6.9177) (-0.440,6.7746) (-0.430,6.4423) (-0.420,6.1411) (-0.410,5.8506) (-0.400,5.5306) (-0.390,5.2437) (-0.380,4.9894) (-0.370,4.8587) (-0.360,4.7347) (-0.350,4.6169) (-0.340,4.2242) (-0.330,3.8592) (-0.320,3.5523) (-0.310,3.3871) (-0.300,3.2763) (-0.290,3.1726) (-0.280,3.0105) (-0.270,2.8137) (-0.260,2.6411) (-0.250,2.4777) (-0.240,2.3163) (-0.230,2.1746) (-0.220,2.0335) (-0.210,1.8522) (-0.200,1.7005) (-0.190,1.5724) (-0.180,1.4871) (-0.170,1.4106) (-0.160,1.3416) (-0.150,1.2419) (-0.140,1.1505) (-0.130,1.0716) (-0.120,1.0025) (-0.110,0.9416) (-0.100,0.8877) (-0.090,0.8415) (-0.080,0.8015) (-0.070,0.7651) (-0.060,0.7259) (-0.050,0.6805) (-0.040,0.6404) (-0.030,0.6025) (-0.020,0.5594) (-0.010,0.5221) (0.000,0.4894) (0.010,0.4685) (0.020,0.4493) (0.030,0.4316) (0.040,0.4102) (0.050,0.3900) (0.060,0.3716) (0.070,0.3566) (0.080,0.3435) (0.090,0.3314) (0.100,0.3243) (0.110,0.3218) (0.120,0.3194) (0.130,0.3156) (0.140,0.3092) (0.150,0.3031) (0.160,0.2969) (0.170,0.2892) (0.180,0.2819) (0.190,0.2750) (0.200,0.2791) (0.210,0.2835) (0.220,0.2881) (0.230,0.2928) (0.240,0.2976) (0.250,0.3026) (0.260,0.3040) (0.270,0.3033) (0.280,0.3025) (0.290,0.3023) (0.300,0.3027) (0.310,0.3030) (0.320,0.3003) (0.330,0.2908) (0.340,0.2819) (0.350,0.2811) (0.360,0.3426) (0.370,0.4384) (0.380,0.6087) (0.390,0.5671)};\addlegendentry{one run, $N=10^4$}
+\addplot[draw=oursc,line width=1.1pt] coordinates {(-0.550,8.8661) (-0.540,8.7963) (-0.530,8.6394) (-0.520,8.4870) (-0.510,8.3632) (-0.500,8.2246) (-0.490,8.0287) (-0.480,7.8115) (-0.470,7.6022) (-0.460,7.2796) (-0.450,7.0276) (-0.440,6.8279) (-0.430,6.5816) (-0.420,6.2878) (-0.410,5.9944) (-0.400,5.7167) (-0.390,5.4722) (-0.380,5.2148) (-0.370,4.9635) (-0.360,4.7358) (-0.350,4.4645) (-0.340,4.1992) (-0.330,3.9532) (-0.320,3.7569) (-0.310,3.5082) (-0.300,3.2737) (-0.290,3.0773) (-0.280,2.9096) (-0.270,2.7413) (-0.260,2.5737) (-0.250,2.4031) (-0.240,2.2320) (-0.230,2.0860) (-0.220,1.9632) (-0.210,1.8400) (-0.200,1.7389) (-0.190,1.6371) (-0.180,1.5200) (-0.170,1.4272) (-0.160,1.3364) (-0.150,1.2499) (-0.140,1.1735) (-0.130,1.0877) (-0.120,1.0120) (-0.110,0.9490) (-0.100,0.8907) (-0.090,0.8355) (-0.080,0.7856) (-0.070,0.7425) (-0.060,0.6886) (-0.050,0.6448) (-0.040,0.6090) (-0.030,0.5728) (-0.020,0.5423) (-0.010,0.5132) (0.000,0.4839) (0.010,0.4569) (0.020,0.4342) (0.030,0.4143) (0.040,0.3953) (0.050,0.3783) (0.060,0.3638) (0.070,0.3516) (0.080,0.3399) (0.090,0.3267) (0.100,0.3150) (0.110,0.3064) (0.120,0.3020) (0.130,0.2960) (0.140,0.2890) (0.150,0.2827) (0.160,0.2795) (0.170,0.2762) (0.180,0.2728) (0.190,0.2756) (0.200,0.2757) (0.210,0.2747) (0.220,0.2744) (0.230,0.2715) (0.240,0.2762) (0.250,0.2866) (0.260,0.2887) (0.270,0.2979) (0.280,0.3060) (0.290,0.3092) (0.300,0.3218) (0.310,0.3255) (0.320,0.3322) (0.330,0.3648) (0.340,0.4223) (0.350,0.4567) (0.360,0.4500) (0.370,0.4334) (0.380,0.4650) (0.390,0.5327)};\addlegendentry{one run, $N=6.4\times10^5$}
+\addplot[draw=black,line width=1pt,densely dashed] coordinates {(-0.55,8.89178) (-0.54,8.76317) (-0.53,8.62152) (-0.52,8.49441) (-0.51,8.34162) (-0.5,8.19126) (-0.49,7.98148) (-0.48,7.81615) (-0.47,7.55055) (-0.46,7.36947) (-0.45,7.11523) (-0.44,6.89172) (-0.43,6.61236) (-0.42,6.35131) (-0.41,6.07361) (-0.4,5.80886) (-0.39,5.52317) (-0.38,5.25492) (-0.37,4.96715) (-0.36,4.69057) (-0.35,4.46246) (-0.34,4.17906) (-0.33,3.93406) (-0.32,3.72629) (-0.31,3.49393) (-0.3,3.28468) (-0.29,3.08629) (-0.28,2.8897) (-0.27,2.71485) (-0.26,2.54716) (-0.25,2.38857) (-0.24,2.23725) (-0.23,2.10195) (-0.22,1.96259) (-0.21,1.84019) (-0.2,1.72118) (-0.19,1.60932) (-0.18,1.50627) (-0.17,1.41272) (-0.16,1.32365) (-0.15,1.23988) (-0.14,1.1596) (-0.13,1.08073) (-0.12,1.01276) (-0.11,0.944846) (-0.1,0.889959) (-0.09,0.83393) (-0.08,0.780148) (-0.07,0.731768) (-0.06,0.685523) (-0.05,0.645694) (-0.04,0.605117) (-0.03,0.571141) (-0.02,0.53926) (-0.01,0.507438) (0,0.481285) (0.01,0.456269) (0.02,0.434479) (0.03,0.410996) (0.04,0.395357) (0.05,0.377659) (0.06,0.363343) (0.07,0.349954) (0.08,0.336892) (0.09,0.325002) (0.1,0.317582) (0.11,0.308367) (0.12,0.29926) (0.13,0.293795) (0.14,0.287242) (0.15,0.283443) (0.16,0.279105) (0.17,0.275355) (0.18,0.273056) (0.19,0.271938) (0.2,0.27053) (0.21,0.270572) (0.22,0.272461) (0.23,0.2743) (0.24,0.278845) (0.25,0.282082) (0.26,0.287006) (0.27,0.293967) (0.28,0.300786) (0.29,0.312729) (0.3,0.322251) (0.31,0.334519) (0.32,0.350942) (0.33,0.371281) (0.34,0.388454) (0.35,0.419971) (0.36,0.458546) (0.37,0.495504) (0.38,0.521515) (0.39,0.557392)};\addlegendentry{reference}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[vax,title={$t=1$}]
+\addplot[draw=soac,line width=0.7pt] coordinates {(-0.550,5.0301) (-0.540,4.9171) (-0.530,4.7548) (-0.520,4.5965) (-0.510,4.4484) (-0.500,4.3278) (-0.490,4.2204) (-0.480,4.1182) (-0.470,3.9117) (-0.460,3.6469) (-0.450,3.4156) (-0.440,3.2166) (-0.430,3.0463) (-0.420,2.8931) (-0.410,2.7680) (-0.400,2.7013) (-0.390,2.6377) (-0.380,2.5750) (-0.370,2.4683) (-0.360,2.3701) (-0.350,2.2795) (-0.340,2.0989) (-0.330,1.9328) (-0.320,1.7911) (-0.310,1.7185) (-0.300,1.6722) (-0.290,1.6283) (-0.280,1.5586) (-0.270,1.4723) (-0.260,1.3950) (-0.250,1.3203) (-0.240,1.2451) (-0.230,1.1780) (-0.220,1.1237) (-0.210,1.0985) (-0.200,1.0743) (-0.190,1.0500) (-0.180,0.9689) (-0.170,0.8995) (-0.160,0.8393) (-0.150,0.7782) (-0.140,0.7242) (-0.130,0.6771) (-0.120,0.6465) (-0.110,0.6233) (-0.100,0.6017) (-0.090,0.5732) (-0.080,0.5403) (-0.070,0.5110) (-0.060,0.4923) (-0.050,0.4893) (-0.040,0.4863) (-0.030,0.4801) (-0.020,0.4594) (-0.010,0.4403) (0.000,0.4228) (0.010,0.4075) (0.020,0.3934) (0.030,0.3802) (0.040,0.3701) (0.050,0.3610) (0.060,0.3524) (0.070,0.3450) (0.080,0.3383) (0.090,0.3318) (0.100,0.3184) (0.110,0.2993) (0.120,0.2823) (0.130,0.2731) (0.140,0.2768) (0.150,0.2807) (0.160,0.2828) (0.170,0.2748) (0.180,0.2672) (0.190,0.2600) (0.200,0.2546) (0.210,0.2493) (0.220,0.2443) (0.230,0.2459) (0.240,0.2490) (0.250,0.2522) (0.260,0.2622) (0.270,0.2773) (0.280,0.2943) (0.290,0.3083) (0.300,0.3175) (0.310,0.3274) (0.320,0.3330) (0.330,0.3277) (0.340,0.3226) (0.350,0.3147) (0.360,0.2900) (0.370,0.2690) (0.380,0.2507) (0.390,0.2623)};
+\addplot[draw=oursc,line width=1.1pt] coordinates {(-0.550,5.5261) (-0.540,5.3257) (-0.530,5.1176) (-0.520,4.9394) (-0.510,4.7959) (-0.500,4.6439) (-0.490,4.4532) (-0.480,4.2389) (-0.470,4.0067) (-0.460,3.8490) (-0.450,3.6467) (-0.440,3.4334) (-0.430,3.3270) (-0.420,3.1910) (-0.410,3.0489) (-0.400,2.9087) (-0.390,2.7517) (-0.380,2.6197) (-0.370,2.5061) (-0.360,2.4063) (-0.350,2.2712) (-0.340,2.1401) (-0.330,2.0257) (-0.320,1.9734) (-0.310,1.8657) (-0.300,1.7572) (-0.290,1.6710) (-0.280,1.5984) (-0.270,1.5284) (-0.260,1.4536) (-0.250,1.3582) (-0.240,1.2940) (-0.230,1.2256) (-0.220,1.1508) (-0.210,1.0973) (-0.200,1.0386) (-0.190,0.9854) (-0.180,0.9443) (-0.170,0.8875) (-0.160,0.8369) (-0.150,0.7943) (-0.140,0.7638) (-0.130,0.7260) (-0.120,0.6854) (-0.110,0.6445) (-0.100,0.6192) (-0.090,0.5924) (-0.080,0.5654) (-0.070,0.5390) (-0.060,0.5086) (-0.050,0.4827) (-0.040,0.4619) (-0.030,0.4489) (-0.020,0.4296) (-0.010,0.4122) (0.000,0.3999) (0.010,0.3831) (0.020,0.3704) (0.030,0.3611) (0.040,0.3552) (0.050,0.3395) (0.060,0.3265) (0.070,0.3178) (0.080,0.3124) (0.090,0.3030) (0.100,0.2937) (0.110,0.2869) (0.120,0.2772) (0.130,0.2726) (0.140,0.2706) (0.150,0.2659) (0.160,0.2633) (0.170,0.2598) (0.180,0.2549) (0.190,0.2480) (0.200,0.2464) (0.210,0.2468) (0.220,0.2464) (0.230,0.2434) (0.240,0.2436) (0.250,0.2460) (0.260,0.2453) (0.270,0.2469) (0.280,0.2489) (0.290,0.2505) (0.300,0.2491) (0.310,0.2541) (0.320,0.2619) (0.330,0.2666) (0.340,0.2734) (0.350,0.2801) (0.360,0.2858) (0.370,0.2885) (0.380,0.2944) (0.390,0.3082)};
+\addplot[draw=black,line width=1pt,densely dashed] coordinates {(-0.55,5.51764) (-0.54,5.3451) (-0.53,5.18921) (-0.52,4.95848) (-0.51,4.7557) (-0.5,4.58755) (-0.49,4.40078) (-0.48,4.22462) (-0.47,4.01231) (-0.46,3.8446) (-0.45,3.69207) (-0.44,3.51617) (-0.43,3.36084) (-0.42,3.20642) (-0.41,3.06371) (-0.4,2.92119) (-0.39,2.77181) (-0.38,2.63187) (-0.37,2.50669) (-0.36,2.36676) (-0.35,2.26829) (-0.34,2.1586) (-0.33,2.06169) (-0.32,1.94914) (-0.31,1.85383) (-0.3,1.76993) (-0.29,1.67631) (-0.28,1.58304) (-0.27,1.49948) (-0.26,1.42409) (-0.25,1.34987) (-0.24,1.28376) (-0.23,1.2169) (-0.22,1.15316) (-0.21,1.09858) (-0.2,1.04137) (-0.19,0.97754) (-0.18,0.933328) (-0.17,0.887738) (-0.16,0.838627) (-0.15,0.799246) (-0.14,0.758138) (-0.13,0.721449) (-0.12,0.68452) (-0.11,0.65077) (-0.1,0.619418) (-0.09,0.588574) (-0.08,0.561726) (-0.07,0.536744) (-0.06,0.51217) (-0.05,0.48989) (-0.04,0.467039) (-0.03,0.450138) (-0.02,0.432624) (-0.01,0.416414) (0,0.400069) (0.01,0.384358) (0.02,0.371128) (0.03,0.3578) (0.04,0.348157) (0.05,0.335806) (0.06,0.327853) (0.07,0.316691) (0.08,0.309879) (0.09,0.301146) (0.1,0.295065) (0.11,0.287884) (0.12,0.280445) (0.13,0.277034) (0.14,0.272322) (0.15,0.266646) (0.16,0.262718) (0.17,0.25982) (0.18,0.254465) (0.19,0.25128) (0.2,0.250081) (0.21,0.248024) (0.22,0.245583) (0.23,0.245394) (0.24,0.242546) (0.25,0.243726) (0.26,0.244853) (0.27,0.244675) (0.28,0.247653) (0.29,0.249077) (0.3,0.250389) (0.31,0.25343) (0.32,0.257186) (0.33,0.260495) (0.34,0.269487) (0.35,0.275474) (0.36,0.279313) (0.37,0.286648) (0.38,0.298793) (0.39,0.311118)};
+\end{axis}
+\end{tikzpicture}
+\caption{Recorded leverage denominators for individual standard nodal runs and the pooled numerical reference of the capped Bergomi model. The refined reference is evaluated at the indicated dates; individual runs show the last recorded profiles before those dates.}
+\label{fig:V}
+\end{figure}
+
+
+Figure~\ref{fig:V} compares single runs with the reference. With $10^4$ paths the left tail is visibly noisier. At $6.4\times10^5$ paths the profile is close to the reference on the displayed linear scale, with residual differences most apparent in the tails.
+
+\paragraph{Choice of the bandwidth.} Figure~\ref{fig:bw} shows the error for $N=4\times10^4$ and several bandwidths. The error is large if $\eps$ is small, because few paths share a node, and it increases again if $\eps$ is large, because the kernel smooths the function $V$. The six tested bandwidths differ successively by a factor of two. The lowest recorded error for both estimators occurs at $\eps\simeq 0.024$ among these six choices. The sweep indicates finite-resolution sensitivity to the bandwidth.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9.5cm,height=5.6cm,xmode=log,ymode=log,xmin=0.0025,xmax=0.115,ymin=0.9,ymax=12,
+ xlabel={bandwidth $\eps$},ylabel={$\mathrm{err}_N$ in \%},
+ xtick={0.003,0.01,0.03,0.1},xticklabels={0.003,0.01,0.03,0.1},ytick={2,4,8},yticklabels={2,4,8},minor tick style={draw=none},
+ axis line style={black!60},tick style={black!60},grid=major,grid style={black!10},
+ tick label style={font=\footnotesize},label style={font=\small},
+ legend style={at={(0.03,0.04)},anchor=south west,draw=none,fill=none,font=\footnotesize},legend cell align=left,
+ every axis plot/.append style={line width=1.2pt,mark size=2.7pt}]
+\addplot[draw=oursc,mark=*,mark options={fill=oursc,draw=white,line width=0.4pt}] coordinates {(0.00300281,6.6265) (0.00600562,4.76923) (0.0120112,3.39514) (0.0240225,2.55152) (0.048045,2.62973) (0.09609,6.58699)};\addlegendentry{Nodal, $\lambda=1$}
+\addplot[draw=soac,mark=square*,mark options={fill=soac,draw=white,line width=0.4pt}] coordinates {(0.00300281,5.89741) (0.00600562,4.24553) (0.0120112,3.0479) (0.0240225,2.39006) (0.048045,3.33791) (0.09609,9.94547)};\addlegendentry{\soa}
+\end{axis}
+\end{tikzpicture}
+\caption{Relative RMSE of the leverage denominator for the capped Bergomi model against the same finite-resolution reference, for $N=4\times10^4$ and $200$ time steps.}
+\label{fig:bw}
+\end{figure}
+
+\FloatBarrier
+\subsection{Smile and exotic options}
+
+Table~\ref{tab:iv} reports implied-volatility RMSEs at maturity one. We use a put at strike $0.7$ and calls at strikes $1$ and $1.3$. To recover the empirical put from the stored call IV and stock mean of each run, first recover the call price and then use the pathwise identity $(K-S_T)^+=(S_T-K)^++K-S_T$. The market put and call IV agree by parity. Parentheses give Monte Carlo standard errors for the RMSE by the delta method across independent replications within each configuration. Common innovations pair the estimates across methods and do not equate their sampling errors. Table~\ref{tab:exotics} gives the errors of two path-dependent options, with respect to the reference prices:
+\begin{itemize}
+\item a forward-start call with the payoff $\left(\frac{S_1}{S_{1/2}}-1\right)^+$, where $S=e^X$. Its reference price is $0.05424$ in the Bergomi model and $0.05350$ in the capped model;
+\item an up-and-out call with the strike $1$ and the barrier $1.25$, observed at the dates $0.1,0.2,\dots,1$. Its reference prices are $0.03508$ and $0.03481$.
+\end{itemize}
+These prices depend on the joint law of the price at several dates, which is not determined by the market smile. The four reference price means have Monte Carlo standard errors between $0.11$ and $0.13$ price basis points from the eight independent runs.
+
+\begin{table}[t]
+\centering\small
+\caption{Implied-volatility RMSE in basis points with Monte Carlo standard errors in parentheses. A is standard nodal, B is density-corrected nodal, and C is quartic grid. The low-strike column uses puts.}
+\label{tab:iv}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l*{9}{r}@{}}
+\toprule
+ & \multicolumn{3}{c}{put, $K=0.7$} & \multicolumn{3}{c}{call, $K=1$} & \multicolumn{3}{c}{call, $K=1.3$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+$N$ & (A) & (B) & (C) & (A) & (B) & (C) & (A) & (B) & (C)\\
+\midrule
+\multicolumn{10}{@{}l}{Bergomi}\\
+$10^4$ & \IVerror{23.1}{2.0} & \IVerror{22.7}{1.9} & \IVerror{23.3}{2.0} & \IVerror{34.7}{2.9} & \IVerror{38.3}{3.2} & \IVerror{35.2}{3.0} & \IVerror{24.2}{2.3} & \IVerror{21.2}{1.7} & \IVerror{24.0}{2.4}\\
+$4\times10^4$ & \IVerror{13.7}{1.8} & \IVerror{12.7}{1.3} & \IVerror{14.2}{1.8} & \IVerror{17.5}{2.0} & \IVerror{19.2}{2.4} & \IVerror{17.7}{2.1} & \IVerror{12.0}{1.1} & \IVerror{10.2}{1.3} & \IVerror{12.2}{1.2}\\
+$1.6\times10^5$ & \IVerror{9.4}{1.2} & \IVerror{7.1}{1.1} & \IVerror{9.4}{1.2} & \IVerror{10.3}{2.0} & \IVerror{10.6}{2.1} & \IVerror{10.6}{2.1} & \IVerror{4.2}{0.5} & \IVerror{2.5}{0.4} & \IVerror{4.7}{0.6}\\
+$6.4\times10^5$ & \IVerror{2.8}{1.1} & \IVerror{3.7}{1.2} & \IVerror{2.9}{1.2} & \IVerror{5.0}{1.0} & \IVerror{5.2}{0.9} & \IVerror{5.2}{1.1} & \IVerror{3.0}{0.5} & \IVerror{2.3}{0.3} & \IVerror{3.3}{0.5}\\
+\midrule
+\multicolumn{10}{@{}l}{Capped Bergomi}\\
+$10^4$ & \IVerror{23.5}{1.8} & \IVerror{23.7}{1.9} & \IVerror{23.4}{1.8} & \IVerror{34.8}{2.9} & \IVerror{38.8}{3.4} & \IVerror{35.5}{3.0} & \IVerror{25.7}{2.3} & \IVerror{23.9}{1.9} & \IVerror{25.1}{2.4}\\
+$4\times10^4$ & \IVerror{14.7}{1.9} & \IVerror{13.6}{1.5} & \IVerror{14.8}{1.9} & \IVerror{17.3}{2.1} & \IVerror{19.3}{2.7} & \IVerror{17.7}{2.2} & \IVerror{11.7}{1.2} & \IVerror{10.1}{1.4} & \IVerror{11.7}{1.2}\\
+$1.6\times10^5$ & \IVerror{9.5}{1.2} & \IVerror{7.1}{1.0} & \IVerror{9.5}{1.3} & \IVerror{10.9}{2.2} & \IVerror{11.9}{2.4} & \IVerror{11.4}{2.3} & \IVerror{4.5}{0.7} & \IVerror{3.0}{0.4} & \IVerror{4.8}{0.8}\\
+$6.4\times10^5$ & \IVerror{2.8}{1.1} & \IVerror{3.6}{1.3} & \IVerror{2.8}{1.1} & \IVerror{5.3}{1.1} & \IVerror{5.8}{1.1} & \IVerror{5.5}{1.2} & \IVerror{3.0}{0.4} & \IVerror{2.5}{0.5} & \IVerror{3.2}{0.5}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Root mean square error of the prices of two path-dependent options, in $10^{-4}$ times the initial price. The columns are the same as in Table~\ref{tab:iv}.}
+\label{tab:exotics}
+\begin{tabular}{@{}l@{\hspace{14pt}}rrr@{\hspace{18pt}}rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{forward-start call} & \multicolumn{3}{c}{up-and-out call}\\
+\cmidrule(r{14pt}){2-4}\cmidrule{5-7}
+$N$ & (A) & (B) & (C) & (A) & (B) & (C)\\
+\midrule
+\multicolumn{7}{@{}l}{Bergomi}\\
+$10^4$ & 7.6 & 7.8 & 7.6 & 6.1 & 10.5 & 6.2\\
+$4\times10^4$ & 3.5 & 3.6 & 3.6 & 3.0 & 6.0 & 3.2\\
+$1.6\times10^5$ & 2.4 & 2.4 & 2.4 & 1.9 & 3.1 & 2.0\\
+$6.4\times10^5$ & 1.4 & 1.5 & 1.4 & 0.9 & 2.4 & 1.1\\
+\midrule
+\multicolumn{7}{@{}l}{Capped Bergomi}\\
+$10^4$ & 7.6 & 7.9 & 7.7 & 5.8 & 10.6 & 5.7\\
+$4\times10^4$ & 3.7 & 3.7 & 3.7 & 3.0 & 5.7 & 3.1\\
+$1.6\times10^5$ & 2.5 & 2.5 & 2.5 & 1.7 & 3.3 & 1.7\\
+$6.4\times10^5$ & 1.4 & 1.5 & 1.4 & 0.8 & 2.2 & 0.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The standard nodal and quartic grid estimators give similar errors in these option tests. For the density-corrected scheme, differences in implied-volatility RMSE depend on strike and sample size. Its barrier-option RMSE is about $1.70$ to $2.75$ times the standard nodal RMSE in these runs. The exotic prices and their RMSEs use the finite-resolution reference described above.
+
+\paragraph{Computation time.} The available timing measurements use the capped Bergomi model only. The timing script launched the three estimator configurations concurrently. The recorded times exclude the construction of the market density and include one timed repetition at the largest $N$. Table~\ref{tab:time} interpolates the recorded times linearly in the logarithms of time and error. The comparison is indicative at these settings.
+
+\begin{table}[t]
+\centering\small
+\caption{Recorded capped Bergomi times in seconds at matched denominator RMSE. A dash means the target was below the error of the finest run.}
+\label{tab:time}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Estimator & $4\,\%$ & $2\,\%$ & $1\,\%$\\
+\midrule
+Standard nodal & 0.14 & 2.2 & 36\\
+Density-corrected nodal & 1.2 & 25 & ---\\
+Quartic grid & 0.12 & 1.7 & 29\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item \textbf{Rate of convergence.} Our proof uses compactness and gives no rate. The slopes against the time-refined reference describe the joint numerical schedule. Separate estimates of the time and spatial errors of the test runs, and a convergence rate for the interacting scheme, remain open.
+\item \textbf{The usual kernel version.} In this version, the leverage at the price $X^i$ is a quotient of two kernel sums centred at $X^i$. Step~2 of the proof of Lemma~\ref{lem:lower} uses that the local variances of all the paths of a node contain the same factor $J_k$, and that the flux of a node is $J_kb_k$. For the kernel version, both facts hold only up to the variation of the estimate inside a bandwidth, and we have no bound on this variation that is uniform in $N$.
+\item \textbf{Large ratios for the standard estimator.} For $\lambda=1$ and $r\ge9+6\sqrt3$, the inequality of Lemma~\ref{lem:rigidity} is not available with our choice of the matrix $G$. Another matrix may give a better bound. The standard estimator converges in all our tests, and we know no example in which it fails.
+\item \textbf{Caps and number of paths.} In Theorem~\ref{thm:uncapped}, the caps are removed after the limit in $N$. A joint limit with prescribed growth of $M$ would require control of the estimates as the variance bounds widen and the admissible exponent shrinks. Direct simulation without substantive variance bounds is also open in the setting of this theorem.
+\item \textbf{Uniqueness.} Theorem~\ref{thm:main}(iii) needs the uniqueness of the calibrated model. Weaker assumptions for uniqueness directly give weaker assumptions for the convergence along the whole sequence. In particular, the uniqueness for $\rho=\pm1$ and for rough volatilities with a known initial price is not covered by the results quoted in Section~\ref{ssec:results}.
+\item \textbf{Stochastic interest rates.} With stochastic interest rates, the calibration condition contains a second conditional expectation, which is also estimated by particles in practice~\cite{GuyonHL2012}. The corresponding flux has no sign, and our proof does not apply directly.
+\end{enumerate}
+
+\section*{Declarations}
+
+\noindent\textbf{Data and code.} The simulation and aggregation scripts, and the raw per-run diagnostics, accompany the manuscript. The study uses a synthetic market. The implied-volatility table is regenerated from the original saved runs using empirical parity. The fine-reference simulation code and its per-run diagnostics give the updated figures, exotic errors and fitted slopes.
+
+\noindent\textbf{Funding.} This work received no external funding.
+
+\noindent\textbf{Use of AI tools.} Anthropic Claude assisted with the mathematical development, the proof review, the implementation of the numerical experiments, the comparison with the literature, and the editing of the manuscript. OpenAI Codex assisted with the proof review, manuscript revision, numerical implementation, and recomputation of the reference simulations and figures. The author is responsible for the mathematical claims and the interpretation of the results.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{2pt plus 1pt minus 1pt}
+
+\bibitem{AbergelTachet2010}
+F.~Abergel and R.~Tachet,
+\emph{A nonlinear partial integro-differential equation from mathematical finance},
+Discrete Contin. Dyn. Syst. \textbf{27} (2010), no.~3, 907--917.
+
+\bibitem{BayerIterations2026}
+C.~Bayer, D.~Belomestny, P.~P.~Hager, and J.~Schoenmakers,
+\emph{Local Stochastic Volatility Iterations},
+preprint, arXiv:2611.18214 (2026).
+
+\bibitem{BayerBBS2024}
+C.~Bayer, D.~Belomestny, O.~Butkovsky, and J.~Schoenmakers,
+\emph{A reproducing kernel Hilbert space approach to singular local stochastic volatility McKean--Vlasov models},
+Finance Stoch. \textbf{28} (2024), no.~4, 1147--1178.
+
+\bibitem{BeiglbockHPT2026}
+M.~Beiglb\"ock, M.~Hasenbichler, G.~Pammer, and V.~Tissot-Daguette,
+\emph{Stochastic Knothe--Rosenblatt: light-speed calibration of stochastic local volatility models},
+preprint, arXiv:2609.39256v3 (2026).
+
+\bibitem{BrunickShreve2013}
+G.~Brunick and S.~Shreve,
+\emph{Mimicking an It\^o process by a solution of a stochastic differential equation},
+Ann. Appl. Probab. \textbf{23} (2013), no.~4, 1584--1628.
+
+\bibitem{CoxIR1985}
+J.~C.~Cox, J.~E.~Ingersoll, and S.~A.~Ross,
+\emph{A theory of the term structure of interest rates},
+Econometrica \textbf{53} (1985), no.~2, 385--407.
+
+\bibitem{Djete2026}
+M.~F.~Djete,
+\emph{Nonregular McKean--Vlasov equations and calibration problem in local stochastic volatility models},
+Math. Oper. Res. \textbf{51} (2026), no.~4, 3577--3610.
+
+\bibitem{Dufetelle2026}
+R.~Dufetelle,
+\emph{Weak existence and exact calibration of local stochastic volatility models},
+preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.23594980}{doi:10.5281/zenodo.23594980}.
+
+\bibitem{Dupire1994}
+B.~Dupire,
+\emph{Pricing with a smile},
+Risk \textbf{7} (1994), no.~1, 18--20.
+
+\bibitem{Friedman1964}
+A.~Friedman,
+\emph{Partial Differential Equations of Parabolic Type},
+Prentice-Hall, Englewood Cliffs, 1964.
+
+\bibitem{FrizJWZ2025}
+P.~K.~Friz, B.~Jourdain, T.~Wagenhofer, and A.~Zhou,
+\emph{On the weak error for local stochastic volatility models},
+SIAM J. Financial Math. \textbf{17} (2026), no.~3. \url{https://doi.org/10.1137/25M1768515}.
+
+\bibitem{FrizReisinger2026}
+P.~K.~Friz and C.~Reisinger,
+\emph{A convergent Markov chain approximation for calibrated local-stochastic volatility models},
+preprint, Hexagon 2612.06809 (2026), \url{https://hexagonmath.org/abs/2612.06809v1}.
+
+\bibitem{GuyonHL2011}
+J.~Guyon and P.~Henry-Labord\`ere,
+\emph{The smile calibration problem solved},
+preprint, SSRN 1885032 (2011).
+
+\bibitem{GuyonHL2012}
+J.~Guyon and P.~Henry-Labord\`ere,
+\emph{Being particular about calibration},
+Risk \textbf{25} (2012), no.~1, 88--93.
+
+\bibitem{Gyongy1986}
+I.~Gy\"ongy,
+\emph{Mimicking the one-dimensional marginal distributions of processes having an It\^o differential},
+Probab. Theory Related Fields \textbf{71} (1986), no.~4, 501--516.
+
+\bibitem{JacodMemin1981}
+J.~Jacod and J.~M\'emin,
+\emph{Sur un type de convergence interm\'ediaire entre la convergence en loi et la convergence en probabilit\'e},
+S\'eminaire de Probabilit\'es XV, Lecture Notes in Math. \textbf{850}, Springer, Berlin, 1981, 529--546.
+
+\bibitem{JacodShiryaev2003}
+J.~Jacod and A.~N.~Shiryaev,
+\emph{Limit Theorems for Stochastic Processes},
+2nd ed., Springer, Berlin, 2003.
+
+\bibitem{JourdainZhou2020}
+B.~Jourdain and A.~Zhou,
+\emph{Existence of a calibrated regime switching local volatility model},
+Math. Finance \textbf{30} (2020), no.~2, 501--546.
+
+\bibitem{LackerSZ2020}
+D.~Lacker, M.~Shkolnikov, and J.~Zhang,
+\emph{Inverting the Markovian projection, with an application to local stochastic volatility models},
+Ann. Probab. \textbf{48} (2020), no.~5, 2189--2211.
+
+\bibitem{Liu2026}
+Z.~Liu,
+\emph{Exact weak existence and equation-driven conditional-law rigidity for calibrated LSV McKean--Vlasov models},
+preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25034737}{doi:10.5281/zenodo.25034737}.
+
+\bibitem{Muguruza2019}
+A.~Muguruza,
+\emph{Not so particular about calibration: Smile problem resolved},
+preprint, arXiv:1909.13366 (2019).
+
+\bibitem{Murat1978}
+F.~Murat,
+\emph{Compacit\'e par compensation},
+Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) \textbf{5} (1978), no.~3, 489--507.
+
+\bibitem{Mustapha2024}
+S.~Mustapha,
+\emph{Strong existence and uniqueness of a calibrated local stochastic volatility model},
+preprint, arXiv:2406.14074 (2024).
+
+\bibitem{Portier2026}
+A.~Portier,
+\emph{Constructive existence of calibrated local-stochastic volatility models},
+preprint, \href{https://hexagonmath.org/2612.13526v1}{Hexagon 2612.13526v1} (2026).
+
+\bibitem{Portier2026b}
+A.~Portier,
+\emph{Exact calibration of local-stochastic volatility models for every correlation $\rho\in[-1,1]$},
+preprint (2026), \href{https://doi.org/10.5281/zenodo.25849085}{doi:10.5281/zenodo.25849085}.
+
+\bibitem{ReisingerTsianni2023}
+C.~Reisinger and M.~O.~Tsianni,
+\emph{Convergence of the Euler--Maruyama particle scheme for a regularised McKean--Vlasov equation arising from the calibration of local-stochastic volatility models},
+In \emph{Monte Carlo and Quasi-Monte Carlo Methods}, Springer Proc. Math. Stat. \textbf{460} (2024), 561--582.
+
+\bibitem{ReisingerTsianni2025}
+C.~Reisinger and M.~O.~Tsianni,
+\emph{Numerical analysis of a particle system for the calibrated Heston-type local stochastic volatility model},
+preprint, arXiv:2504.14343 (2025).
+
+\bibitem{Rubtsov2026a}
+B.~Rubtsov,
+\emph{Well-posedness of exactly calibrated local-stochastic volatility models},
+version~5, preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25548629}{doi:10.5281/zenodo.25548629}.
+
+\bibitem{Rubtsov2026b}
+B.~Rubtsov,
+\emph{Uniqueness for calibrated local-stochastic volatility models at arbitrary volatility ratios},
+preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25578160}{doi:10.5281/zenodo.25578160}.
+
+\bibitem{StroockVaradhan1979}
+D.~W.~Stroock and S.~R.~S.~Varadhan,
+\emph{Multidimensional Diffusion Processes},
+Springer, Berlin, 1979.
+
+\bibitem{Sznitman1991}
+A.-S.~Sznitman,
+\emph{Topics in propagation of chaos},
+\'Ecole d'\'Et\'e de Probabilit\'es de Saint-Flour XIX, Lecture Notes in Math. \textbf{1464}, Springer, Berlin, 1991, 165--251.
+
+\bibitem{Tartar1979}
+L.~Tartar,
+\emph{Compensated compactness and applications to partial differential equations},
+Nonlinear Analysis and Mechanics: Heriot--Watt Symposium, Vol.~IV, Res. Notes in Math. \textbf{39}, Pitman, Boston, 1979, 136--212.
+
+\bibitem{Trevisan2016}
+D.~Trevisan,
+\emph{Well-posedness of multidimensional diffusion processes with weakly differentiable coefficients},
+Electron. J. Probab. \textbf{21} (2016), paper no.~22, 1--41.
+
+\bibitem{Valadier1994}
+M.~Valadier,
+\emph{A course on Young measures},
+Rend. Istit. Mat. Univ. Trieste \textbf{26} (1994), suppl., 349--394.
+
+\bibitem{VanDerStoep2014}
+A.~W.~van der Stoep, L.~A.~Grzelak, and C.~W.~Oosterlee,
+\emph{The Heston stochastic-local volatility model: Efficient Monte Carlo simulation},
+Int. J. Theor. Appl. Finance \textbf{17} (2014), no.~7, 1450045.
+
+\end{thebibliography}
+
+\end{document}

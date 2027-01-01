@@ -3,6 +3,13 @@ message: "If you use this manuscript or its numerical results, please cite this 
 title: "Convergence of the particle method for calibrated local-stochastic volatility models"
 type: software
 doi: "10.5281/zenodo.25858454"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25858454"
+    description: "Zenodo record"
+  - type: url
+    value: "https://hexagonmath.org/2701.00245v1"
+    description: "Hexagon preprint 2701.00245v1"
 authors:
   - family-names: Portier
     given-names: Adrien

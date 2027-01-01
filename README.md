@@ -2,7 +2,7 @@
 
 **Adrien Portier** · Master's student in Actuarial Science, UCLouvain, Belgium
 
-[![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/lsv-particle-convergence.pdf) [![Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.25858454.svg)](https://doi.org/10.5281/zenodo.25858454) [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5975--0419-A6CE39.svg)](https://orcid.org/0009-0008-5975-0419)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/lsv-particle-convergence.pdf) [![Hexagon](https://img.shields.io/badge/Hexagon-2701.00245v1-0d7a72.svg)](https://hexagonmath.org/2701.00245v1) [![Zenodo](https://zenodo.org/badge/DOI/10.5281/zenodo.25858454.svg)](https://doi.org/10.5281/zenodo.25858454) [![ORCID](https://img.shields.io/badge/ORCID-0009--0008--5975--0419-A6CE39.svg)](https://orcid.org/0009-0008-5975-0419)
 
 The [paper](paper/lsv-particle-convergence.pdf) proves particle approximation for calibrated local-stochastic volatility models whose prescribed stochastic variance may be unbounded or arbitrarily close to zero. The particle count, time step and bandwidth are taken to their limits with fixed variance bounds. Removing both bounds in a second limit gives approximation of the calibrated laws for the original variance. Both limits allow non-Markovian variance and every correlation $\rho\in[-1,1]$ between the price Brownian motion and the designated Brownian motion of the variance scenario, including $\rho=\pm1$.
 
@@ -10,10 +10,10 @@ Particles deposit mass at price nodes and interpolate the squared leverage with 
 
 ## Two companion papers
 
-| Paper | Question | Result |
-| :--- | :--- | :--- |
-| **This paper:** Convergence of the Particle Method | Does a solution exist, and does the particle method find it? | Solutions exist, and the method converges to the set of all solutions. |
-| [Uniqueness in Law](https://github.com/AdrienPortier/lsv-uniqueness-in-law) | Is there only one solution? | Yes, for a volatility updated at fixed dates, and in continuous time after a first period with deterministic volatility, under the conditions of the paper. |
+| Paper | Question | Result | Preprint |
+| :--- | :--- | :--- | :--- |
+| **This paper:** Convergence of the Particle Method | Does a solution exist, and does the particle method find it? | Solutions exist, and the method converges to the set of all solutions. | [Hexagon](https://hexagonmath.org/2701.00245v1)<br>[Zenodo](https://doi.org/10.5281/zenodo.25858454) |
+| [Uniqueness in Law](https://github.com/AdrienPortier/lsv-uniqueness-in-law) | Is there only one solution? | Yes, for a volatility updated at fixed dates, and in continuous time after a first period with deterministic volatility, under the conditions of the paper. | [Hexagon](https://hexagonmath.org/2701.00240v1)<br>[Zenodo](https://doi.org/10.5281/zenodo.25858448) |
 
 In the cases of the uniqueness paper, the calibrated model therefore exists, is unique, depends continuously on the market local volatility, and is the limit of the particle method. Both papers assume a known initial price and a market local volatility that is Hölder continuous, bounded and bounded away from zero, and both allow a volatility that is not Markovian.
 
